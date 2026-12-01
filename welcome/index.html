@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="google-site-verification" content="27_lJVXmUXPUfyrjmtQBoyGqMARaQx72isRhlehSf-s">
@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#c16a7e">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="../icon-48.png?v=5">
-<link rel="icon" type="image/png" sizes="64x64" href="../favicon-64.png?v=5">
+<link rel="preload" as="image" href="c.webp"><link rel="icon" type="image/png" sizes="64x64" href="../favicon-64.png?v=5">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","@id":"https://fatmasamehedu-cyber.github.io/lisanura/#site","url":"https://fatmasamehedu-cyber.github.io/lisanura/","name":"لسانورا LisaNura","alternateName":["LisaNura","لسانورا"],"inLanguage":["ar","en"]},
@@ -30,105 +30,215 @@
 ]}
 </script>
 <style>
-:root{--maroon:#7e4150;--rose:#c16a7e;--beige:#faf5f0;--line:#ead5cc;--ink:#3b2a30}
+:root{--maroon:#7e4150;--rose:#c16a7e;--beige:#faf5f0;--line:#ead5cc;--ink:#3b2a30;--teal:#6fa9a4}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background-color:#faf5f0;background-image:url('../assets/tile-neut-BA34HDQK.svg'),url('../assets/arch-neut-TQCGQA43.svg');background-repeat:repeat,no-repeat;background-size:96px 96px,340px auto;background-position:0 0,center 70px;color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.9;font-size:18px}
-.wrap{max-width:980px;margin:0 auto;padding:0 18px}
-header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:12px}
+body{margin:0;background-color:#faf5f0;color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8;font-size:18px;overflow-x:hidden}
+html[lang=en] body{font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+.ar,.en{display:none}
+html[lang=ar] .ar,html[lang=en] .en{display:revert}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.btn{display:inline-block;background:var(--rose);color:#fff;text-decoration:none;font-weight:700;padding:12px 30px;border-radius:30px;border:0;box-shadow:0 4px 0 #9b4d60;font-size:18px;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:#fff;color:var(--maroon);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+header.top{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:12px}
 header.top img{height:46px;width:auto}
-.btn{display:inline-block;background:var(--rose);color:#fff;text-decoration:none;font-weight:700;padding:10px 26px;border-radius:26px;border:0;box-shadow:0 3px 0 #9b4d60;font-size:17px}
-.btn.alt{background:#fff;color:var(--maroon);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
-.hero{display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:center;padding:18px 0 34px}
-.hero h1{color:var(--maroon);font-size:34px;line-height:1.5;margin:0 0 10px}
-.hero p{margin:0 0 18px;font-size:19px}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-.hero img{width:100%;height:auto;max-height:340px;object-fit:contain}
-main{background:rgba(255,252,248,.9);border:2px solid var(--line);border-radius:24px;padding:8px 22px;margin-bottom:18px}
-section{padding:22px 0}
-h2{color:var(--maroon);font-size:26px;margin:0 0 10px;line-height:1.5}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px}
-.card h3{margin:0 0 6px;color:var(--maroon);font-size:21px}
+header.top .btn{padding:8px 20px;font-size:16px;white-space:nowrap;box-shadow:0 3px 0 var(--line)}header.top .r{display:flex;gap:10px;align-items:center}
+.lang{background:#fff;border:2px solid var(--line);color:var(--maroon);font-weight:700;border-radius:20px;padding:6px 16px;cursor:pointer;font-size:16px}
+.stage-hero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:radial-gradient(1200px 700px at 70% 55%,#ffe9ee 0,#fbeee8 45%,#faf5f0 80%)}
+html[lang=ar] .stage-hero{background:radial-gradient(1200px 700px at 30% 55%,#ffe9ee 0,#fbeee8 45%,#faf5f0 80%)}
+.stage-hero:before{content:"";position:absolute;inset:0;background:url('../assets/tile-neut-BA34HDQK.svg');background-size:96px 96px;opacity:.55;pointer-events:none}
+.hero-in{position:relative;z-index:2;max-width:1100px;margin:0 auto;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;padding:90px 24px 40px;gap:10px}
+html[dir=rtl] .hero-in{direction:rtl}
+.copy h1{color:var(--maroon);font-size:clamp(34px,5.2vw,58px);line-height:1.25;margin:0 0 14px}
+.copy h1 .hl{color:var(--rose);font-style:normal}
+.copy p{font-size:clamp(17px,2vw,21px);margin:0 0 24px;max-width:30em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.char{position:relative;height:min(78vh,720px);height:min(78svh,720px);aspect-ratio:3/4;margin:0 auto;touch-action:pan-y}
+.glow{position:absolute;left:50%;top:55%;width:92%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd8e0 45%,rgba(255,216,224,0) 70%)}
+.rig{position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent);filter:drop-shadow(0 18px 22px rgba(126,65,80,.25))}
+.rig img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.rig #layB{opacity:0}
+.fl{position:absolute;opacity:.46;will-change:transform;user-select:none;pointer-events:none;font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;font-size:46px;font-weight:400;line-height:1.5;color:#bd7c8c}
+.scroll{position:absolute;z-index:3;bottom:14px;left:50%;transform:translateX(-50%);color:var(--maroon);font-size:14px;text-align:center;opacity:.8;animation:bob 2s ease-in-out infinite;text-decoration:none}
+@keyframes bob{50%{transform:translate(-50%,6px)}}
+main{position:relative;z-index:2;background:#faf5f0}
+section{padding:46px 0}
+h2{color:var(--maroon);font-size:clamp(26px,3.4vw,36px);margin:0 0 14px;line-height:1.4;text-align:center}
+.lead{text-align:center;max-width:36em;margin:0 auto 26px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:20px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(126,65,80,.12)}
+.card h3{margin:0 0 6px;color:var(--maroon);font-size:22px}
 .card p{margin:0;font-size:17px}
-.card svg{width:34px;height:34px;margin-bottom:6px}
+.card svg{width:40px;height:40px;margin-bottom:8px}
+.two{display:grid;grid-template-columns:1fr 260px;gap:30px;align-items:center}
 ul.ticks{list-style:none;padding:0;margin:0}
 ul.ticks li{padding:6px 34px 6px 0;position:relative}
+html[dir=rtl] ul.ticks li{padding:6px 34px 6px 0}
 ul.ticks li:before{content:"";position:absolute;right:6px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--rose)}
-.two{display:grid;grid-template-columns:1fr 260px;gap:28px;align-items:center}
+html[dir=ltr] ul.ticks li{padding:6px 0 6px 34px}
+html[dir=ltr] ul.ticks li:before{right:auto;left:6px}
 .shot{display:block;max-width:260px;width:100%;height:auto;border-radius:22px;border:3px solid var(--line);margin:0 auto;background:#fff}
-.about{background:#fff;border:2px solid var(--line);border-radius:20px;padding:18px}
-footer{padding:18px 0 40px;text-align:center;color:#6a5a5f;font-size:15px}
-footer p{margin:4px 0}
-footer a{color:var(--maroon)}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.hero img{max-height:220px}.cards{grid-template-columns:1fr}.two{grid-template-columns:1fr}.hero h1{font-size:27px}}
+.about{background:#fff;border:2px solid var(--line);border-radius:22px;padding:22px;text-align:center}
+.band{background:linear-gradient(180deg,#faf5f0,#fbeaee)}
+.final{text-align:center}
+footer{padding:22px 0 44px;text-align:center;color:#6a5a5f;font-size:15px;background:#faf5f0}
+footer p{margin:4px 0}footer a{color:var(--maroon)}
+@media(max-width:760px){
+ .hero-in{grid-template-columns:1fr;grid-template-rows:auto auto;padding-top:84px;gap:0;text-align:center}
+ html[lang=en] .copy h1{font-size:30px;line-height:1.22}
+ html[lang=en] .copy p{font-size:16px;line-height:1.65;margin-bottom:18px}
+ html[lang=en] .cta .btn{font-size:15px;padding:10px 20px}
+ .copy p{margin-left:auto;margin-right:auto}.cta{justify-content:center}
+ .char{height:min(46vh,430px);height:min(46svh,430px)}
+ .cards{grid-template-columns:1fr}.two{grid-template-columns:1fr}
+ header.top img{height:36px}header.top{padding:10px 12px}.lang{padding:5px 12px;font-size:14px}header.top .btn{padding:6px 14px;font-size:14px}.scroll{display:none}
+}
+@media(max-width:760px) and (max-height:700px){.char{height:38svh}.copy p{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.scroll,.fl{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
 <header class="top">
-<img src="../assets/logo-ar.webp" alt="شعار لسانورا" width="160" height="46">
-<a class="btn" href="../">تسجيل الدخول</a>
+<img class="ar" src="../assets/logo-ar.webp" alt="شعار لسانورا" width="160" height="46"><img class="en" src="../assets/logo-en.webp" alt="LisaNura logo" width="160" height="46">
+<div class="r"><button class="lang" id="lang" type="button" aria-label="Language"><span class="ar">English</span><span class="en">العربية</span></button>
+<a class="btn alt" href="../?login=1"><span class="ar">تسجيل الدخول</span><span class="en">Log in</span></a></div>
 </header>
 
+<div class="stage-hero" id="top">
+<div class="hero-in">
+<div class="copy">
+<h1><span class="ar">لسانورا: تعلمي العربية والقرآن <em class="hl">باللعب</em></span><span class="en">LisaNura: learn Arabic and Quran <em class="hl">by playing</em></span></h1>
+<p><span class="ar">لسانورا (LisaNura) موقع للتعلم باللعب، مصمم لغير الناطقين بالعربية وللأطفال. الحروف والكلمات، قراءة القرآن وأحكام التجويد، وأساسيات الدراسات الإسلامية، خطوة خطوة.</span><span class="en">LisaNura is a play-based learning site for non-Arabic speakers and children. Letters and words, Quran reading and Tajweed rules, and the basics of Islamic studies, step by step.</span></p>
+<div class="cta"><a class="btn" href="../?login=1"><span class="ar">ابدأ الآن</span><span class="en">Start now</span></a><a class="btn alt" href="#inside"><span class="ar">ماذا تجد داخل الموقع؟</span><span class="en">What is inside?</span></a></div>
+</div>
+<div class="char" id="char" aria-label="Teacher">
+<div class="glow"></div>
+<span class="fl" aria-hidden="true" data-d="14" style="right:5%;top:20%;color:#b7818f">أ</span>
+<span class="fl" aria-hidden="true" data-d="-16" style="left:-8%;top:22%;color:#b7818f">ب</span>
+<span class="fl" aria-hidden="true" data-d="10" style="right:-5%;top:60%;color:#bd9380">ج</span>
+<span class="fl" aria-hidden="true" data-d="-12" style="left:3%;top:64%;color:#bd9380">د</span>
+<div class="rig" id="rig">
+<img id="layA" src="c.webp" alt="معلمة لسانورا | LisaNura teacher" width="720" height="960" fetchpriority="high">
+<img id="layB" src="c.webp" alt="" width="720" height="960" aria-hidden="true">
+</div>
+</div>
+</div>
+<a class="scroll" href="#inside"><span class="ar">اكتشفي</span><span class="en">Explore</span><br>&#8964;</a>
+</div>
+
 <main>
-<section class="hero">
-<div>
-<h1>لسانورا: ألعاب تعليمية لتعلم العربية والقرآن والتجويد</h1>
-<p>لسانورا (LisaNura) موقع للتعلم باللعب، مصمم لغير الناطقين بالعربية وللأطفال. تتعلم الحروف والكلمات، وتتدرب على قراءة القرآن وأحكام التجويد، وتتعرف على أساسيات الدراسات الإسلامية، خطوة خطوة وبأسلوب بسيط وممتع.</p>
-<div class="cta"><a class="btn" href="../">ابدأ الآن</a><a class="btn alt" href="#about">تعرف على المعلمة</a></div>
-</div>
-<img src="../assets/teacher-full-6VQNEAGQ.webp" alt="معلمة لسانورا، شخصية كرتونية بحجاب وردي" width="260" height="340">
-</section>
-
-<section id="what">
-<h2>ما هو لسانورا؟</h2>
-<p>لسانورا منصة تعليمية بسيطة تجمع الألعاب والتمارين القصيرة مع شرح واضح. كل لعبة تدرب مهارة واحدة، مثل التعرف على شكل الحرف، أو نطق الكلمة، أو قراءة آية بشكل صحيح. الموقع يعمل بالعربية والإنجليزية، ويمكن تشغيله من الهاتف مباشرة بدون تحميل أي تطبيق.</p>
-</section>
-
-<section id="inside">
-<h2>ماذا تجد داخل الموقع؟</h2>
+<section id="inside"><div class="wrap">
+<h2><span class="ar">ماذا تجد داخل الموقع؟</span><span class="en">What is inside?</span></h2>
+<p class="lead"><span class="ar">لسانورا منصة تعليمية بسيطة تجمع الألعاب والتمارين القصيرة مع شرح واضح. يعمل بالعربية والإنجليزية، ومن الهاتف مباشرة بدون تحميل أي تطبيق.</span><span class="en">LisaNura brings short games and exercises together with clear explanations. It works in Arabic and English, straight from your phone, with no app to download.</span></p>
 <div class="cards">
-<div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" stroke="#c16a7e" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><h3>اللغة العربية</h3><p>الحروف، الكلمات، المفردات اليومية، وتدريبات على الاستماع والنطق للمبتدئين.</p></div>
-<div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C7 4 9.5 4.3 12 6c2.5-1.7 5-2 8-.5V19c-3-1.5-5.500-1.200-8 .5-2.500-1.700-5-2-8-.5z" stroke="#c16a7e" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><h3>القرآن والتجويد</h3><p>تدريب على القراءة الصحيحة وأحكام التجويد الأساسية بنصوص موثوقة وأمثلة مسموعة.</p></div>
-<div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.600 6.100.7-4.500 4.200 1.200 6L12 16.600 6.600 19.500l1.200-6L3.300 9.300l6.100-.7z" stroke="#c16a7e" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><h3>الدراسات الإسلامية</h3><p>أساسيات العقيدة والعبادات والسيرة بأسلوب مبسط، وأذكار اليوم والليلة.</p></div>
-</div>
-</section>
+<div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h9" stroke="#c16a7e" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg><h3><span class="ar">اللغة العربية</span><span class="en">Arabic language</span></h3><p><span class="ar">الحروف، الكلمات، المفردات اليومية، وتدريبات على الاستماع والنطق للمبتدئين.</span><span class="en">Letters, words, everyday vocabulary, and listening and pronunciation practice for beginners.</span></p></div>
+<div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C7 4 9.5 4.3 12 6c2.5-1.7 5-2 8-.5V19c-3-1.5-5.500-1.200-8 .5-2.500-1.700-5-2-8-.5z" stroke="#c16a7e" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><h3><span class="ar">القرآن والتجويد</span><span class="en">Quran and Tajweed</span></h3><p><span class="ar">تدريب على القراءة الصحيحة وأحكام التجويد الأساسية بنصوص موثوقة وأمثلة مسموعة.</span><span class="en">Practice correct reading and the basic Tajweed rules, with reliable texts and audio examples.</span></p></div>
+<div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.600 6.100.7-4.500 4.200 1.200 6L12 16.600 6.600 19.500l1.200-6L3.300 9.300l6.100-.7z" stroke="#c16a7e" stroke-width="2" fill="none" stroke-linejoin="round"/></svg><h3><span class="ar">الدراسات الإسلامية</span><span class="en">Islamic studies</span></h3><p><span class="ar">أساسيات العقيدة والعبادات والسيرة بأسلوب مبسط، وأذكار اليوم والليلة.</span><span class="en">The basics of belief, worship and the seerah in a simple style, plus daily adhkar.</span></p></div>
+</div></div></section>
 
-<section id="who">
-<div class="two">
+<section class="band" id="who"><div class="wrap"><div class="two">
 <div>
-<h2>لمن هذا الموقع؟</h2>
-<ul class="ticks">
+<h2 style="text-align:inherit"><span class="ar">لمن هذا الموقع؟</span><span class="en">Who is it for?</span></h2>
+<ul class="ticks ar">
 <li>غير الناطقين بالعربية الذين يريدون تعلم العربية وقراءة القرآن.</li>
 <li>الأطفال والمبتدئون الذين يحبون التعلم باللعب.</li>
 <li>الطلاب المسجلون مع معلمتهم، لمتابعة التقدم والدروس المباشرة.</li>
 <li>المعلمون الذين يحتاجون سبورة تفاعلية وبثا مباشرا للشرح.</li>
 </ul>
+<ul class="ticks en">
+<li>Non-Arabic speakers who want to learn Arabic and read the Quran.</li>
+<li>Children and beginners who like learning through play.</li>
+<li>Students signed up with their teacher, to follow progress and live lessons.</li>
+<li>Teachers who need an interactive whiteboard and live broadcast for explaining.</li>
+</ul>
 </div>
 <img class="shot" src="screen-home.webp" alt="الصفحة الرئيسية في لسانورا على الهاتف" width="520" height="1046" loading="lazy">
-</div>
-</section>
+</div></div></section>
 
-<section id="about">
-<div class="about">
-<h2>عن المعلمة</h2>
-<p>أعدت لسانورا معلمة مصرية للقرآن واللغة العربية لغير الناطقين بها، لتجمع في مكان واحد ما تحتاجه الطالبة من ألعاب ودروس وسبورة للشرح المباشر. الهدف أن يتعلم الطالب بثقة، وأن يحب العربية ولغة القرآن.</p>
-<p><a class="btn alt" href="https://www.linkedin.com/in/fatma-sameh-edu" target="_blank" rel="noopener noreferrer me">لمعرفة المزيد عني وعن نشاطي على لينكدإن</a></p>
-</div>
-</section>
+<section id="about"><div class="wrap"><div class="about">
+<h2><span class="ar">عن المعلمة</span><span class="en">About the teacher</span></h2>
+<p class="ar">أعدت لسانورا معلمة مصرية للقرآن واللغة العربية لغير الناطقين بها، لتجمع في مكان واحد ما تحتاجه الطالبة من ألعاب ودروس وسبورة للشرح المباشر. الهدف أن يتعلم الطالب بثقة، وأن يحب العربية ولغة القرآن.</p>
+<p class="en">LisaNura was made by an Egyptian teacher of Quran and Arabic for non-native speakers, to bring games, lessons and a live whiteboard into one place. The goal is for students to learn with confidence and to love Arabic and the language of the Quran.</p>
+<p><a class="btn alt" href="https://www.linkedin.com/in/fatma-sameh-edu" target="_blank" rel="noopener noreferrer me"><span class="ar">لمعرفة المزيد عني وعن نشاطي على لينكدإن</span><span class="en">More about me and my work on LinkedIn</span></a></p>
+</div></div></section>
 
-<section id="start">
-<h2>جاهز للبدء؟</h2>
-<p>الألعاب والسبورة متاحة بعد تسجيل الدخول. أنشئ حسابك في دقيقة واحدة، وإذا كان لديك كود المعلمة فأدخله عند التسجيل لتظهر لك دروسها.</p>
-<p><a class="btn" href="../">تسجيل الدخول أو إنشاء حساب</a></p>
-</section>
+<section class="final" id="start"><div class="wrap">
+<h2><span class="ar">جاهز للبدء؟</span><span class="en">Ready to start?</span></h2>
+<p class="lead"><span class="ar">الألعاب والسبورة متاحة بعد تسجيل الدخول. أنشئ حسابك في دقيقة واحدة، وإذا كان لديك كود المعلمة فأدخله عند التسجيل لتظهر لك دروسها.</span><span class="en">Games and the whiteboard open after you log in. Create your account in a minute, and if you have a teacher code, enter it when you sign up so her lessons show up.</span></p>
+<p><a class="btn" href="../?login=1"><span class="ar">تسجيل الدخول أو إنشاء حساب</span><span class="en">Log in or create an account</span></a></p>
+</div></section>
 </main>
 
-<footer>
-<p>لسانورا LisaNura. ألعاب تعليمية للعربية والقرآن والتجويد والدراسات الإسلامية.</p>
-<p><a href="../">الصفحة الرئيسية</a></p>
-</footer>
-</div>
+<footer><div class="wrap">
+<p><span class="ar">لسانورا LisaNura. ألعاب تعليمية للعربية والقرآن والتجويد والدراسات الإسلامية.</span><span class="en">LisaNura. Educational games for Arabic, Quran, Tajweed and Islamic studies.</span></p>
+<p><a href="../?login=1"><span class="ar">الدخول إلى الموقع</span><span class="en">Enter the site</span></a></p>
+</div></footer>
+
+<script>
+(function(){
+var KEY="letters-city:lang.v1",de=document.documentElement;
+function getL(){try{var v=localStorage.getItem(KEY);return v===null?"en":JSON.parse(v)}catch(e){return "en"}}
+function setL(l){de.lang=l;de.dir=l==="en"?"ltr":"rtl";document.title=l==="en"?"LisaNura | Learn Arabic, Quran and Tajweed by playing":"لسانورا LisaNura | ألعاب تعليمية لتعلم العربية والقرآن والتجويد لغير الناطقين بالعربية"}
+setL(getL());
+document.getElementById("lang").onclick=function(){var n=de.lang==="en"?"ar":"en";try{localStorage.setItem(KEY,JSON.stringify(n))}catch(e){}setL(n)};
+
+var stage=document.getElementById("char");
+var layA=document.getElementById("layA"),layB=document.getElementById("layB");
+var fl=[].slice.call(document.querySelectorAll(".fl"));
+var AX={l:56,r:56,u:56,d:56};
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var tx=0,ty=0,cx=0,cy=0,mode="auto",t0=performance.now(),idleAt=0,dragging=false,curAx=null,lastFrame=0,dom="h",vx=0,vy=0;
+function fsrc(ax,i){return i===0?"c.webp":"f-"+ax+(i<10?"0":"")+i+".webp"}
+function show(ax,pos){
+ var i0=Math.floor(pos),fr=pos-i0,i1=fr>0.004?i0+1:i0;
+ if(ax!=="c"&&i1>AX[ax]){i1=AX[ax];fr=0}
+ var a=fsrc(ax,i0),b=fsrc(ax,i1);
+ if(layA.__k!==a){layA.src=a;layA.__k=a}
+ if(layB.__k!==b){layB.src=b;layB.__k=b}
+ layB.style.opacity=i1===i0?0:fr}
+function pick(){
+ var mx=Math.abs(cx),my=Math.abs(cy);
+ if(mx<0.006&&my<0.006){curAx=null;return null}
+ var want=mx>=my?(cx>0?"r":"l"):(cy>0?"d":"u");
+ if(curAx&&want!==curAx){var cv=(curAx==="l"||curAx==="r")?mx:my;if(cv>0.03)want=curAx}
+ curAx=want;return want}
+function setTarget(x,y){tx=Math.max(-1,Math.min(1,x));ty=Math.max(-1,Math.min(1,y))}
+addEventListener("pointermove",function(e){
+ if(e.pointerType==="mouse"||e.pointerType==="pen"){mode="mouse";var r=stage.getBoundingClientRect();
+  var mx=r.left+r.width/2,my=r.top+r.height*0.3;
+  setTarget((e.clientX-mx)/(innerWidth*0.45),(e.clientY-my)/(innerHeight*0.45))}
+ else if(dragging){var r2=stage.getBoundingClientRect();setTarget((e.clientX-(r2.left+r2.width/2))/(r2.width*0.7),(e.clientY-(r2.top+r2.height*0.3))/(r2.height*0.5))}
+},{passive:true});
+stage.addEventListener("pointerdown",function(e){if(e.pointerType==="touch"){dragging=true;mode="drag"}},{passive:true});
+function endDrag(){if(dragging){dragging=false;idleAt=performance.now()+1800}}
+addEventListener("pointerup",endDrag);addEventListener("pointercancel",endDrag);
+document.addEventListener("mouseleave",function(){if(mode==="mouse")setTarget(0,0)});
+function frame(now){
+ var dt=lastFrame?Math.min(0.05,(now-lastFrame)/1000):0.016;lastFrame=now;
+ var t=(now-t0)/1000;
+ if(mode==="drag"&&!dragging&&now>idleAt)mode="auto";
+ if(mode==="auto"&&!reduce){var u=Math.max(0,t-1.4),k=Math.min(1,u/2.2),e=k*k*(3-2*k);
+  setTarget(e*0.95*Math.sin(u*0.5),e*0.40*Math.sin(u*0.31+1.15))}
+ if(reduce)setTarget(0,0);
+ var ax0=Math.abs(tx),ay0=Math.abs(ty);
+ if(dom==="h"&&ay0>ax0*1.25+0.05)dom="v";else if(dom==="v"&&ax0>ay0*1.25+0.05)dom="h";
+ var ex=(dom==="h"&&Math.abs(cy)<0.03)?tx:0,ey=(dom==="v"&&Math.abs(cx)<0.03)?ty:0;
+ var om=2/0.30,xx=om*dt,ee=1/(1+xx+0.48*xx*xx+0.235*xx*xx*xx),ch,tp;
+ ch=cx-ex;tp=(vx+om*ch)*dt;vx=(vx-om*tp)*ee;cx=ex+(ch+tp)*ee;
+ ch=cy-ey;tp=(vy+om*ch)*dt;vy=(vy-om*tp)*ee;cy=ey+(ch+tp)*ee;
+ if(Math.abs(cx)<1e-4&&Math.abs(ex)<1e-4&&Math.abs(vx)<1e-3){cx=0;vx=0}
+ if(Math.abs(cy)<1e-4&&Math.abs(ey)<1e-4&&Math.abs(vy)<1e-3){cy=0;vy=0}
+ var ax=pick();
+ if(!ax)show("c",0);
+ else{var v=(ax==="l"||ax==="r")?Math.abs(cx):Math.abs(cy);show(ax,Math.max(0,Math.min(1,v))*AX[ax])}
+ for(var i=0;i<fl.length;i++){var d=+fl[i].dataset.d;fl[i].style.transform="translate("+(cx*d)+"px,"+(cy*d*.6+(reduce?0:Math.sin(t*.65+i)*3))+"px) rotate("+(cx*d*.4)+"deg)"}
+ requestAnimationFrame(frame)}
+
+requestAnimationFrame(frame);
+addEventListener('load',function(){setTimeout(function(){window.__p=[];for(var a in AX)for(var i=1;i<=AX[a];i++){var m=new Image();m.src=fsrc(a,i);window.__p.push(m)}},400)});
+})();
+</script>
 </body>
 </html>
