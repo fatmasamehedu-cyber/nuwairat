@@ -4,7 +4,7 @@
 var D={
  arabic:{s:'a',c:'#d16a92',ar:['لعبة اللغة العربية','حروف وكلمات وقواعد بالصوت'],en:['Arabic language game','Letters, words and grammar with voice'],
   ic:'<path d="M4 5.5C7 4.5 10 5 12 7c2-2 5-2.5 8-1.5v13c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5z"/><path d="M12 7v13"/>'},
- quran:{s:'q',c:'#4f9a7a',ar:['لعبة القرآن والتجويد','أسئلة التجويد بالصوت'],en:['Quran and Tajweed game','Tajweed questions with voice'],
+ quran:{s:'q',c:'#4f9a7a',ar:['لعبة التجويد','أسئلة التجويد بالصوت'],en:['Tajweed game','Tajweed questions with voice'],
   ic:'<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="6" y="6" width="12" height="12" rx="1.5" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="2"/>'},
  islamic:{s:'i',c:'#d9a44f',ar:['لعبة الإسلاميات','الأركان والسيرة والأحاديث بالصوت'],en:['Islamic studies game','Pillars, seerah and hadith with voice'],
   ic:'<path d="M15.5 4.5a8 8 0 1 0 4 12.5A6.5 6.5 0 0 1 15.5 4.5z"/><path d="M19 5.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>'}
