@@ -1,8 +1,10 @@
 {
+  "id": "/nuwairat/",
   "name": "Nuwairat - نُوَيْرات",
   "short_name": "Nuwairat",
   "description": "Educational games for children: Arabic language, Quran and Tajweed, Islamic studies. | ألعاب تعليمية: اللغة العربية، القرآن والتجويد، الإسلاميات.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#faf5f0",
   "theme_color": "#c16a7e",
@@ -10,12 +12,20 @@
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "lang": "en",

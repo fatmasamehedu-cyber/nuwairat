@@ -56,22 +56,28 @@ window.LN=(()=>{
     await init();
     if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(username.trim()))throw new Error(L('الاسم المستعار: ٣-٢٠ حرف إنجليزي أو أرقام بدون مسافات','Username: 3-20 English letters or numbers, no spaces'));
     if(!/^\d{6}$/.test(pin))throw new Error(L('الرقم السري: ٦ أرقام','PIN: 6 digits'));
-    let teacherId=null;
+    let teacherCodeOk=null;
     if(teacherCode&&teacherCode.trim()){
-      /* validate after signup (a signed-in user may read teacher rows) */}
+      /* check the format before creating anything, so a typo never leaves a half-made account */
+      if(!/^[0-9a-fA-F-]{32,36}$/.test(teacherCode.trim()))throw new Error(L('كود المعلمة غير صحيح','Teacher code is incorrect'));
+      teacherCodeOk=teacherCode.trim();}
     const {data,error}=await sb.auth.signUp({email:studentEmail(username),password:pin,
       options:{data:{role:'student',display_name:(name||'').trim()||L('طالبة','Student')}}});
     if(error)throw new Error(arErr(error));
     if(!data.session)throw new Error(L('التسجيل يحتاج تأكيد بريد — أطلبي من الدعم إيقاف تأكيد البريد','Signup needs email confirmation. Ask support to turn off email confirmation'));
     user=data.session.user;await loadProfile();
-    if(teacherCode&&teacherCode.trim()){
-      const r=await sb.rpc('teacher_name_by_code',{code:teacherCode.trim()});
-      if(r.error)throw new Error(L('تعذر التحقق من كود المعلمة، تأكدي من الاتصال وحاولي مرة أخرى','Could not verify the teacher code. Check the connection and try again'));
-      const t=r.data&&r.data[0];
-      if(!t)throw new Error(L('كود المعلمة غير صحيح','Teacher code is incorrect'));
-      const lr=await sb.rpc('link_to_teacher',{code:t.id});
-      if(lr.error||lr.data===false)throw new Error(L('تعذر الربط بالمعلمة، حاولي مرة أخرى','Could not link to the teacher. Try again'));
-      await loadProfile();}
+    if(teacherCodeOk){
+      /* the account exists now: a bad code must not block her, it only leaves her unlinked */
+      let warn=null;
+      try{
+        const r=await sb.rpc('teacher_name_by_code',{code:teacherCodeOk});
+        const t=r.data&&r.data[0];
+        if(r.error||!t)warn=L('اتعمل حسابك، لكن كود المعلمة غير صحيح. اربطي حسابك بمعلمتك من صفحة حسابك.','Your account was created, but the teacher code was not correct. Link it from your account page.');
+        else{const lr=await sb.rpc('link_to_teacher',{code:t.id});
+          if(lr.error||lr.data===false)warn=L('اتعمل حسابك، لكن الربط بالمعلمة لم يتم. جربيه من صفحة حسابك.','Your account was created, but linking to your teacher did not go through. Try it from your account page.');}
+      }catch(e){warn=L('اتعمل حسابك، لكن تعذر التحقق من كود المعلمة. اربطي حسابك من صفحة حسابك.','Your account was created, but the teacher code could not be checked. Link it from your account page.');}
+      await loadProfile();
+      return {user,profile,warn};}
     return {user,profile};}
 
   async function signIn(idOrEmail,password){
@@ -83,8 +89,13 @@ window.LN=(()=>{
       throw new Error(L('بيانات الدخول غير صحيحة','Incorrect login details'));}
     user=data.session.user;await loadProfile();return {user,profile};}
 
-  async function signOut(){await init();await sb.auth.signOut();user=null;profile=null;
-    document.dispatchEvent(new CustomEvent('ln-auth',{detail:{user:null,profile:null}}));}
+  /* data that belongs to the account that was signed in on this device (shared tablets):
+     board copy, game progress, done list, letters-city worlds, chosen character, certificate name */
+  const DEVICE_KEYS=['lisanura-board-v2','lisanura-board-v2-snapshot','lisanura-board-v1','lisa','hb-done.v1','letters-city:lc-worlds.v1','letters-city:gender.v1','letters-city:certname.v1'];
+  function clearDeviceData(){DEVICE_KEYS.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}
+  async function signOut(){await init();
+    try{await sb.auth.signOut();}finally{user=null;profile=null;clearDeviceData();
+      document.dispatchEvent(new CustomEvent('ln-auth',{detail:{user:null,profile:null}}));}}
 
   function arErr(e){const m=(e&&e.message)||'';
     if(/already registered|already been registered/i.test(m))return L('تعذر إنشاء الحساب بهذا الاسم. جربي اسما آخر، أو سجلي الدخول إن كان حسابك.','We could not create an account with this username. Try another one, or log in if it is yours.');
@@ -100,16 +111,20 @@ window.LN=(()=>{
     clearTimeout(boardTimer);
     if(onStatus)onStatus('saving');
     boardTimer=setTimeout(async()=>{
-      try{await sb.from('board_states').upsert({teacher_id:user.id,state,updated_at:new Date().toISOString()});if(onStatus)onStatus('saved');}
-      catch(e){if(onStatus)onStatus('error');}},800);}
+      try{const {error}=await sb.from('board_states').upsert({teacher_id:user.id,state,updated_at:new Date().toISOString()});
+        if(error)throw error;
+        if(onStatus)onStatus('saved');}
+      catch(e){console.warn('board autosave failed',e);if(onStatus)onStatus('error');}},800);}
   async function saveBoardNow(state){ /* immediate save (seeding / merging at login) */
     await init();if(!user||!profile||profile.role!=='teacher')return false;
-    try{await sb.from('board_states').upsert({teacher_id:user.id,state,updated_at:new Date().toISOString()});return true;}
-    catch(e){return false;}}
-  async function loadBoard(){
+    try{const {error}=await sb.from('board_states').upsert({teacher_id:user.id,state,updated_at:new Date().toISOString()});
+      if(error){console.warn('board save failed',error);return false;}return true;}
+    catch(e){console.warn('board save failed',e);return false;}}
+  async function loadBoard(){ /* throws when the read fails, so a network/session error is never read as "no saved board" */
     await init();if(!user)return null;
-    try{const {data}=await sb.from('board_states').select('state,updated_at').eq('teacher_id',user.id).maybeSingle();
-      return data||null;}catch(e){return null;}}
+    const {data,error}=await sb.from('board_states').select('state,updated_at').eq('teacher_id',user.id).maybeSingle();
+    if(error)throw new Error('loadBoard: '+((error&&error.message)||'read failed'));
+    return data||null;}
 
   /* ---------------- books (PDF) in storage ---------------- */
   async function uploadBook(name,buf){
@@ -134,8 +149,10 @@ window.LN=(()=>{
 
   /* ---------------- student game progress ---------------- */
   async function saveProgress(game,data){
-    await init();if(!user)return;
-    try{await sb.from('progress').upsert({student_id:user.id,game,data,updated_at:new Date().toISOString()});}catch(e){console.warn(e)}}
+    await init();if(!user)return false;
+    try{const {error}=await sb.from('progress').upsert({student_id:user.id,game,data,updated_at:new Date().toISOString()});
+      if(error){console.warn('progress save failed',error);return false;}return true;}
+    catch(e){console.warn('progress save failed',e);return false;}}
   async function loadProgress(game){
     await init();if(!user)return null;
     try{let q=sb.from('progress').select('*').eq('student_id',user.id);
@@ -168,7 +185,8 @@ window.LN=(()=>{
   async function liveStart(onViewers,onJoin){
     await init();if(!user)throw new Error(L('سجلي الدخول أولا','Log in first'));
     await liveCleanup();
-    await sb.from('live_rooms').upsert({teacher_id:user.id,live:true,updated_at:new Date().toISOString()});
+    {const {error}=await sb.from('live_rooms').upsert({teacher_id:user.id,live:true,updated_at:new Date().toISOString()});
+      if(error)throw new Error(L('تعذر بدء البث','Could not start the broadcast')+': '+(error.message||''));}
     liveChan=sb.channel('live:'+user.id,{config:{private:true}});
     liveChan.on('broadcast',{event:'hello'},()=>{ /* a student joined */});
     if(onViewers)liveChan.on('presence',{event:'sync'},()=>{
@@ -179,7 +197,7 @@ window.LN=(()=>{
     clearInterval(liveBeat);
     const tok=async()=>{try{const {data}=await sb.auth.getSession();liveTok=data&&data.session&&data.session.access_token;}catch(e){}};
     await tok();
-    liveBeat=setInterval(async()=>{await tok();try{await sb.from('live_rooms').upsert({teacher_id:user.id,live:true,updated_at:new Date().toISOString()});}catch(e){console.warn(e)}},60000);
+    liveBeat=setInterval(async()=>{await tok();try{const {error}=await sb.from('live_rooms').upsert({teacher_id:user.id,live:true,updated_at:new Date().toISOString()});if(error)console.warn('live heartbeat failed',error);}catch(e){console.warn(e)}},60000);
     if(!window._lnLiveUnload){window._lnLiveUnload=true;addEventListener('pagehide',liveStopBeacon);}
     return user.id;}
 
@@ -274,7 +292,7 @@ window.LN=(()=>{
     clearInterval(liveBeat);liveBeat=null;
     if(liveChan){await liveChan.unsubscribe();liveChan=null;}
     await liveCleanup();
-    if(sb&&user)try{await sb.from('live_rooms').upsert({teacher_id:user.id,live:false,updated_at:new Date().toISOString()});}catch(e){console.warn(e)}}
+    if(sb&&user)try{const {error}=await sb.from('live_rooms').upsert({teacher_id:user.id,live:false,updated_at:new Date().toISOString()});if(error)console.warn('live stop failed',error);}catch(e){console.warn(e)}}
   function liveLeave(){if(liveJoinChan){liveJoinChan.unsubscribe();liveJoinChan=null;}}
 
   /* ---------------- auth UI (Arabic, nuwairat style) ---------------- */
@@ -350,8 +368,9 @@ window.LN=(()=>{
         else if(role==='teacher'){const r=await signUpTeacher(idEl.value,passEl.value,nameEl.value||L('المعلمة','Teacher'));
           if(r&&r.needsConfirm){msgEl.style.color='#2e7d4f';msgEl.textContent=L('بعثنالك رابط تأكيد على بريدك، افتحيه وبعدين ارجعي سجلي دخول','We sent a confirmation link to your email. Open it, then come back and log in');}
           else{msgEl.textContent='';opts.onAuth&&opts.onAuth({user,profile});}}
-        else{await signUpStudent(idEl.value,passEl.value,nameEl.value,codeEl.value);
-          msgEl.textContent='';opts.onAuth&&opts.onAuth({user,profile});}
+        else{const rs=await signUpStudent(idEl.value,passEl.value,nameEl.value,codeEl.value);
+          if(rs&&rs.warn){msgEl.style.color='#b3261e';msgEl.textContent=rs.warn;opts.onAuth&&opts.onAuth({user,profile});}
+          else{msgEl.textContent='';opts.onAuth&&opts.onAuth({user,profile});}}
       }catch(e){msgEl.style.color='#c0392b';msgEl.textContent=e.message;}
       goEl.disabled=false;};
     refresh();
@@ -425,5 +444,5 @@ window.LN=(()=>{
     saveProgress,loadProgress,listStudents,listStudentsProgress,myTeacher,GAME_TITLES,
     isAdmin,adminWhoJoined,myStudentsActivity,
     linkTeacherByCode,liveStart,livePush,liveJoin,liveStop,liveLeave,liveStopBeacon,liveUploadImage,liveFetchImage,liveCleanup,
-    get user(){return user;},get profile(){return profile;},
+    get user(){return user;},get profile(){return profile;},clearDeviceData,
     teacherCode(){return user?user.id:null;}};})();

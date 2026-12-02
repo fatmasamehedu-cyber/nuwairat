@@ -24,7 +24,7 @@
       return LN.loadProgress('pref-gender').then(function(rows){
         var r=rows&&rows[0],sg=r&&r.data&&r.data.gender,lg=local();
         if(ok(sg)&&sg!==lg){sp.call(localStorage,K,JSON.stringify(sg));location.reload();}
-        else if(!ok(sg)&&lg)save(lg);
+        /* no saved choice in the account: keep the device choice local, do not upload it into this account */
       });
     }).catch(function(){});
   }

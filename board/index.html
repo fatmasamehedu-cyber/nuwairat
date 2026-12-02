@@ -9,20 +9,20 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#c16a7e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="https://fatmasamehedu-cyber.github.io/nuwairat/assets/supa-config.js?v=4"></script>
-<script src="https://fatmasamehedu-cyber.github.io/nuwairat/assets/supa.js?v=20"></script>
-<script src="https://fatmasamehedu-cyber.github.io/nuwairat/assets/gate.js?v=10"></script>
-<script src="https://fatmasamehedu-cyber.github.io/nuwairat/assets/home2.js?v=24"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js" integrity="sha384-0d+Gr7vM4Drod8E3hXKgciWJSWbjD/opKLLygI9ktiWbuvlDwQLzU46wJ9s5gsp7" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
+<script src="../assets/supa-config.js?v=5"></script>
+<script src="../assets/supa.js?v=21"></script>
+<script src="../assets/gate.js?v=11"></script>
+<script src="../assets/home2.js?v=28"></script>
 <style>
-@font-face{font-family:'Naskh';src:url('https://fatmasamehedu-cyber.github.io/nuwairat/fonts/NotoNaskhArabic-Regular.ttf') format('truetype');font-weight:400}
-@font-face{font-family:'Naskh';src:url('https://fatmasamehedu-cyber.github.io/nuwairat/fonts/NotoNaskhArabic-Bold.ttf') format('truetype');font-weight:700}
-@font-face{font-family:'SansAr';src:url('https://fatmasamehedu-cyber.github.io/nuwairat/fonts/NotoSansArabic-Regular.ttf') format('truetype');font-weight:400}
-@font-face{font-family:'SansAr';src:url('https://fatmasamehedu-cyber.github.io/nuwairat/fonts/NotoSansArabic-Bold.ttf') format('truetype');font-weight:700}
-@font-face{font-family:'Aime';src:url('https://fatmasamehedu-cyber.github.io/nuwairat/fonts/Aime-Light.ttf') format('truetype')}
+@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Bold.ttf') format('truetype');font-weight:700}
+@font-face{font-family:'SansAr';src:url('../fonts/NotoSansArabic-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'SansAr';src:url('../fonts/NotoSansArabic-Bold.ttf') format('truetype');font-weight:700}
+@font-face{font-family:'Aime';src:url('../fonts/Aime-Light.ttf') format('truetype')}
 :root{
   --rose:#c16a7e; --rose-d:#7e4150; --maroon:#7e4150; --gold:#d9a44f; --blue:#4f7fd9;
   --bg:#faf5f0; --card:#ffffff; --ink:#4a2333; --line:#e8cfc0;
@@ -327,11 +327,13 @@ addEventListener('resize',fit);
 
 let state={pages:[{bg:'lines',strokes:[]}],cur:0,defBg:'lines'};
 let tool=null,shape='line',color='#7e4150',penSize=6,smartOn=true,readOnly=false;
+let snapshotView=false; /* opened from a share link: edits stay a local copy, never saved over her board */
 const PALETTE=['#7e4150','#c16a7e','#d9a44f','#4f7fd9','#3aa77c','#e05c5c','#7a54c9','#222222','#ffffff','#8a5a2b'];
 const LS='lisanura-board-v2';
 
 /* ================= language (ar/en) ================= */
 const T={"الرئيسية":"Home",
+"نسخة من رابط مشاركة — التعديلات لا تُحفظ في حسابك":"Shared snapshot - edits stay on this device, not saved to your account",
 "سبورة نُوَيْرات":"Nuwairat Board",
 "الصفحة الرئيسية":"Home page",
 "الصفحة السابقة":"Previous page",
@@ -591,10 +593,12 @@ function curPage(){return state.pages[state.cur];}
 let saveT=null;
 function isTeacherOnline(){return !!(window.LN&&LN.configured()&&LN.user&&LN.profile&&LN.profile.role==='teacher');}
 function setSaveState(s){const el=document.getElementById('saveState');if(!el)return;
+  if(snapshotView&&s===undefined){el.textContent=tt('نسخة من رابط مشاركة — التعديلات لا تُحفظ في حسابك');return;}
   if(s!==undefined){el.textContent=tt(s);return;}
   el.textContent=tt(isTeacherOnline()?'محفوظ في حسابك':'حفظ محلي على هذا الجهاز');}
 function save(){if(readOnly)return;try{const d=JSON.stringify(state,p=>(typeof p==='object'&&p&&p._img)?{...p,_img:undefined}:p);
-  if(d.length<4.5e6)localStorage.setItem(LS,d);}catch(e){console.warn(e)}
+  if(d.length<4.5e6)localStorage.setItem(snapshotView?LS+'-snapshot':LS,d);}catch(e){console.warn(e)}
+  if(snapshotView){setSaveState();return;}
   if(window.LN&&LN.configured())try{
     LN.saveBoard(JSON.parse(JSON.stringify(state,(k,v)=>k==='_img'?undefined:v)),st=>{
       if(st==='saving')setSaveState('جاري الحفظ في حسابك...');
@@ -618,7 +622,7 @@ const refImgs={};
 function hydrateRefs(){state.pages.forEach(p=>p.strokes.forEach(s=>{if(s.kind==='image'&&s.ref&&!s._img){
   if(refImgs[s.ref]){s._img=refImgs[s.ref];return;}
   LN.liveFetchImage(s.ref).then(u=>{if(!u)return;const im=new Image();im.onload=()=>{refImgs[s.ref]=im;state.pages.forEach(q=>q.strokes.forEach(t=>{if(t.ref===s.ref)t._img=im;}));redraw();};im.src=u;});}}));}
-function rehydrate(){state.pages.forEach(p=>p.strokes.forEach(s=>{if(s.kind==='image'&&s.src&&!s._img){const im=new Image();im.onload=redraw;im.src=s.src;s._img=im;}}));}
+function rehydrate(){state.pages.forEach(p=>p.strokes.forEach(s=>{if(s.kind==='image'&&s.src&&!s._img&&/^data:image\//i.test(s.src)){const im=new Image();im.onload=redraw;im.src=s.src;s._img=im;}}));}
 
 /* undo/redo */
 let undoStack=[],redoStack=[];
@@ -1556,11 +1560,11 @@ function loadFromHash(){
   if(sM){const v=decodeURIComponent(sM[1]);
     if(/^[A-Za-z0-9]{6,12}$/.test(v)&&window.LN&&LN.configured()){ /* short cloud share id */
       LN.init().then(()=>LN.loadShared(v)).then(s=>{
-        if(s&&s.pages){state=s;readOnly=false;rehydrate();fit();syncPageUI();toast('فتحت سبورة مشاركة');}
+        if(s&&s.pages){state=s;readOnly=false;snapshotView=true;rehydrate();fit();syncPageUI();toast('فتحت سبورة مشاركة');}
         else toast('رابط المشاركة غير صالح');});
       return true;}
     try{const s=JSON.parse(LZString.decompressFromEncodedURIComponent(v));
-    if(s&&s.pages){state=s;readOnly=false;rehydrate();toast('فتحت سبورة مشاركة');}}catch(e){console.warn(e)}return true;}
+    if(s&&s.pages){state=s;readOnly=false;snapshotView=true;rehydrate();toast('فتحت سبورة مشاركة');}}catch(e){console.warn(e)}return true;}
   return false;}
 
 /* ================= toast / beep / confetti ================= */
@@ -1858,7 +1862,7 @@ document.getElementById('pdfInput').addEventListener('change',async e=>{
 async function openBook(book){
   makeCard('bookv',book.name,async body=>{
     body.innerHTML='<div style="font-size:13px;color:#a98b7f">جاري فتح الكتاب...</div>';
-    let pdf;try{pdf=await pdfjsLib.getDocument({data:book.data}).promise;}catch(e){body.innerHTML='<div>تعذر فتح الملف</div>';return;}
+    let pdf;try{pdf=await pdfjsLib.getDocument({data:book.data,isEvalSupported:false}).promise;}catch(e){body.innerHTML='<div>تعذر فتح الملف</div>';return;}
     body.innerHTML='<div class="row"><button class="abtn ghost" id="pv">‹</button><b id="pn" style="min-width:90px;text-align:center;color:var(--maroon)"></b><button class="abtn ghost" id="nx">›</button></div>'
       +'<button class="abtn" id="put">ضعي الصفحة على السبورة</button>';
     let p=Math.min(book.page||1,pdf.numPages);
