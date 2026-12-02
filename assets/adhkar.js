@@ -1,4 +1,4 @@
-/* Lisanura "Daily adhkar" section: adds a door on the home page and a
+/* Nuwairat "Daily adhkar" section: adds a door on the home page and a
    card-based adhkar experience (situation cards -> dua panel).
    Loaded after supa.js/gate.js on the home page. Self-contained (own CSS/JS).
 

@@ -1,6 +1,6 @@
 /* ============================================================
-   لِسانورا — السحابة: حسابات، حفظ تلقائي، كتب، تقدّم، بث مباشر
-   Lisanura cloud SDK over Supabase. Needs assets/supa-config.js first.
+   نُوَيْرات — السحابة: حسابات، حفظ تلقائي، كتب، تقدّم، بث مباشر
+   Nuwairat cloud SDK over Supabase. Needs assets/supa-config.js first.
    Exposes window.LN. No build step; loads supabase-js from CDN on init.
    ============================================================ */
 window.LN=(()=>{
@@ -277,7 +277,7 @@ window.LN=(()=>{
     if(sb&&user)try{await sb.from('live_rooms').upsert({teacher_id:user.id,live:false,updated_at:new Date().toISOString()});}catch(e){console.warn(e)}}
   function liveLeave(){if(liveJoinChan){liveJoinChan.unsubscribe();liveJoinChan=null;}}
 
-  /* ---------------- auth UI (Arabic, lisanura style) ---------------- */
+  /* ---------------- auth UI (Arabic, nuwairat style) ---------------- */
   const GOOGLE_G='<svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:-4px;margin-inline-end:8px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>';
   function renderAuth(container,opts){
     opts=opts||{};
@@ -285,7 +285,7 @@ window.LN=(()=>{
     const lbase=location.pathname.indexOf('/board/')>-1?'../assets/':'assets/';
     container.innerHTML=
     '<div dir="'+(en?'ltr':'rtl')+'" style="font-family:Naskh,serif;max-width:340px;margin:0 auto;background:#fffdf6;border:2px solid #e8cfc0;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(124,45,73,.15)">'
-    +'<div style="text-align:center;margin-bottom:6px"><img src="'+lbase+(en?'logo-en.webp?v=3':'logo-ar.webp?v=3')+'" alt="لسانورا" style="height:64px;width:auto;max-width:100%"></div>'
+    +'<div style="text-align:center;margin-bottom:6px"><img src="'+lbase+(en?'logo-en.webp?v=4':'logo-ar.webp?v=4')+'" alt="نُوَيْرات" style="height:64px;width:auto;max-width:100%"></div>'
     +'<div id="lnTitle" style="display:none;text-align:center;font-weight:700;color:#7e4150;font-size:18px;margin:12px 0 4px">'+L('إعادة تعيين كلمة السر','Reset your password')+'</div>'
      +'<div id="lnTabs" style="display:flex;gap:6px;margin:12px 0">'
     +'<button data-t="in" style="flex:1;padding:8px;border-radius:12px;border:2px solid #c16a7e;background:#c16a7e;color:#fff;font-weight:700;font-family:Naskh">'+L('تسجيل دخول','Log in')+'</button>'

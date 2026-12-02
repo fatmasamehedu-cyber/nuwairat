@@ -1,4 +1,4 @@
-/* LisaNura: adds one "game" card at the top of each door page (Arabic, Quran, Islamic).
+/* Nuwairat: adds one "game" card at the top of each door page (Arabic, Quran, Islamic).
    It only adds a link to /game/?s=a|q|i. It changes nothing else on the page. */
 (function(){
 var D={

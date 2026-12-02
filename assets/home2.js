@@ -1,5 +1,5 @@
 /* ============================================================
-   Lisanura Home tab + bottom tab bar.
+   Nuwairat Home tab + bottom tab bar.
    Home: logo, teacher greeting, continue card (real progress),
    dhikr of the day (14-pool, rotates daily, Africa/Cairo),
    game of the day. Tab bar: student 3 tabs, teacher 5.
@@ -270,7 +270,7 @@ function buildOv(){
   var en=isEn(),rl=role(),p=window.LN&&LN.profile;
   var name=(p&&p.display_name)||'';
   var h='<div class="hn-wrap">';
-  h+='<div class="hn-logo"><img src="'+AB+(en?'logo-en.webp?v=3':'logo-ar.webp?v=3')+'" alt=""></div>';
+  h+='<div class="hn-logo"><img src="'+AB+(en?'logo-en.webp?v=4':'logo-ar.webp?v=4')+'" alt=""></div>';
   /* greeting */
   h+='<div class="hn-hello"><div class="hn-bub"><p class="hn-hi">'
     +(rl==='teacher'?(en?'Welcome, Teacher!':'أهلا بك يا معلمة!'):(en?('Welcome'+(name?', '+esc(stripT(name)):'')+'!'):('أهلا يا '+esc(stripT(name)||'صديقتي')+'!')))

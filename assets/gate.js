@@ -1,4 +1,4 @@
-/* Lisanura access gate: login required everywhere; whiteboard is teacher-only.
+/* Nuwairat access gate: login required everywhere; whiteboard is teacher-only.
    Loaded after supa-config.js and supa.js on the home page and on board/. */
 (function(){
   function lg(){try{var v=localStorage.getItem('letters-city:lang.v1');var p=v===null?'en':JSON.parse(v);return p==='en';}catch(e){return false;}}
