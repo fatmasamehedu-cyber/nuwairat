@@ -16,7 +16,7 @@
       dlg.addEventListener('cancel',function(e){e.preventDefault();});
       box=d.createElement('div');box.style.cssText='width:100%;max-width:360px';
       var h=d.createElement('div');h.style.cssText='text-align:center;font-family:Naskh,serif;color:#7e4150;font-size:20px;margin-bottom:14px';
-      h.textContent=lg()?'Log in or create an account to start':'سجلي الدخول أو أنشئي حسابا لتبدئي';
+      h.textContent=lg()?'Log in or create an account to start':'تسجيل الدخول أو إنشاء حساب للبدء';
       var c=d.createElement('div');box.appendChild(h);box.appendChild(c);dlg.appendChild(box);d.body.appendChild(dlg);
       if(window.LN&&LN.configured())LN.renderAuth(c,{onAuth:function(){hideGate();location.reload();}});
       else c.textContent=lg()?'Connection failed. Reopen the page.':'تعذر الاتصال. أعيدي فتح الصفحة.';

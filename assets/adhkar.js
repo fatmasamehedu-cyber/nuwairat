@@ -173,7 +173,7 @@ var DUAS=[
     imgGirl:'assets/adhkar-riding-girl.webp',
     imgBoy:'assets/adhkar-riding-boy.webp',
     ar:'بِسْمِ اللهِ وَالْحَمْدُ لِلَّهِ، ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ﴾',
-    ref:'رواه مسلم',
+    ref:'رواه أبو داود والترمذي',
     meaningAr:'سبحان الله الذي جعل لنا هذه الراحلة ولم نكن لنقدر عليها بأنفسنا، وإلى الله نعود.',
     meaningEn:'In the name of Allah, and praise be to Allah. Glory to Him Who made this ride possible for us; we could never have done it alone. And to our Lord we shall return.',
     translit:'Bismillaahi walhamdu lillaah. Subhaanal-lathee sakhkhara lanaa haathaa wa maa kunnaa lahu muqrineen, wa innaa ilaa rabbinaa lamunqaliboon.',

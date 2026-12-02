@@ -62,9 +62,9 @@ window.LN=(()=>{
       if(!/^[0-9a-fA-F-]{32,36}$/.test(teacherCode.trim()))throw new Error(L('كود المعلمة غير صحيح','Teacher code is incorrect'));
       teacherCodeOk=teacherCode.trim();}
     const {data,error}=await sb.auth.signUp({email:studentEmail(username),password:pin,
-      options:{data:{role:'student',display_name:(name||'').trim()||L('طالبة','Student')}}});
+      options:{data:{role:'student',display_name:(name||'').trim()||L('طالب/طالبة','Student')}}});
     if(error)throw new Error(arErr(error));
-    if(!data.session)throw new Error(L('التسجيل يحتاج تأكيد بريد — أطلبي من الدعم إيقاف تأكيد البريد','Signup needs email confirmation. Ask support to turn off email confirmation'));
+    if(!data.session)throw new Error(L('التسجيل يحتاج تأكيد البريد — اطلب من الدعم إيقاف تأكيد البريد','Signup needs email confirmation. Ask support to turn off email confirmation'));
     user=data.session.user;await loadProfile();
     if(teacherCodeOk){
       /* the account exists now: a bad code must not block her, it only leaves her unlinked */
@@ -72,10 +72,10 @@ window.LN=(()=>{
       try{
         const r=await sb.rpc('teacher_name_by_code',{code:teacherCodeOk});
         const t=r.data&&r.data[0];
-        if(r.error||!t)warn=L('اتعمل حسابك، لكن كود المعلمة غير صحيح. اربطي حسابك بمعلمتك من صفحة حسابك.','Your account was created, but the teacher code was not correct. Link it from your account page.');
+        if(r.error||!t)warn=L('تم إنشاء حسابك، لكن كود المعلمة غير صحيح. اربط حسابك بمعلمتك من صفحة حسابك.','Your account was created, but the teacher code was not correct. Link it from your account page.');
         else{const lr=await sb.rpc('link_to_teacher',{code:t.id});
-          if(lr.error||lr.data===false)warn=L('اتعمل حسابك، لكن الربط بالمعلمة لم يتم. جربيه من صفحة حسابك.','Your account was created, but linking to your teacher did not go through. Try it from your account page.');}
-      }catch(e){warn=L('اتعمل حسابك، لكن تعذر التحقق من كود المعلمة. اربطي حسابك من صفحة حسابك.','Your account was created, but the teacher code could not be checked. Link it from your account page.');}
+          if(lr.error||lr.data===false)warn=L('تم إنشاء حسابك، لكن الربط بالمعلمة لم يتم. جرّبه من صفحة حسابك.','Your account was created, but linking to your teacher did not go through. Try it from your account page.');}
+      }catch(e){warn=L('تم إنشاء حسابك، لكن تعذر التحقق من كود المعلمة. اربط حسابك من صفحة حسابك.','Your account was created, but the teacher code could not be checked. Link it from your account page.');}
       await loadProfile();
       return {user,profile,warn};}
     return {user,profile};}
@@ -85,7 +85,7 @@ window.LN=(()=>{
     const email=idOrEmail.includes('@')?idOrEmail.trim():studentEmail(idOrEmail);
     const {data,error}=await sb.auth.signInWithPassword({email,password});
     if(error){const m=error.message||'';
-      if(/not confirmed/i.test(m))throw new Error(L('افتحي بريدك ودوسي رابط التأكيد الأول، وبعدين سجلي دخول','Open your email and tap the confirmation link first, then log in'));
+      if(/not confirmed/i.test(m))throw new Error(L('افتح بريدك واضغط رابط التأكيد أولًا، ثم سجّل الدخول','Open your email and tap the confirmation link first, then log in'));
       throw new Error(L('بيانات الدخول غير صحيحة','Incorrect login details'));}
     user=data.session.user;await loadProfile();return {user,profile};}
 
@@ -98,10 +98,10 @@ window.LN=(()=>{
       document.dispatchEvent(new CustomEvent('ln-auth',{detail:{user:null,profile:null}}));}}
 
   function arErr(e){const m=(e&&e.message)||'';
-    if(/already registered|already been registered/i.test(m))return L('تعذر إنشاء الحساب بهذا الاسم. جربي اسما آخر، أو سجلي الدخول إن كان حسابك.','We could not create an account with this username. Try another one, or log in if it is yours.');
+    if(/already registered|already been registered/i.test(m))return L('تعذر إنشاء الحساب بهذا الاسم. جرّب اسمًا آخر، أو سجّل الدخول إن كان حسابك.','We could not create an account with this username. Try another one, or log in if it is yours.');
     if(/at least 6/i.test(m))return L('كلمة السر يجب أن تكون ٦ أحرف على الأقل','Password must be at least 6 characters');
     if(/invalid email/i.test(m))return L('البريد الإلكتروني غير صحيح','Invalid email address');
-    if(/rate limit/i.test(m))return L('محاولات كثيرة، انتظري قليلا','Too many attempts. Wait a little');
+    if(/rate limit/i.test(m))return L('محاولات كثيرة، انتظر قليلًا','Too many attempts. Wait a little');
     return L('حدث خطأ: ','Error: ')+m;}
 
   /* ---------------- board autosave ---------------- */
@@ -183,7 +183,7 @@ window.LN=(()=>{
   /* ---------------- live rooms (Realtime broadcast) ---------------- */
   let liveBeat=null,liveTok=null;
   async function liveStart(onViewers,onJoin){
-    await init();if(!user)throw new Error(L('سجلي الدخول أولا','Log in first'));
+    await init();if(!user)throw new Error(L('سجّل الدخول أولًا','Log in first'));
     await liveCleanup();
     {const {error}=await sb.from('live_rooms').upsert({teacher_id:user.id,live:true,updated_at:new Date().toISOString()});
       if(error)throw new Error(L('تعذر بدء البث','Could not start the broadcast')+': '+(error.message||''));}
@@ -230,14 +230,14 @@ window.LN=(()=>{
 
   /* ---------------- link to a teacher later (student account panel) ---------------- */
   async function linkTeacherByCode(code){
-    await init();if(!user)return {ok:false,err:L('سجلي الدخول أولا','Log in first')};
+    await init();if(!user)return {ok:false,err:L('سجّل الدخول أولًا','Log in first')};
     code=(code||'').trim();
     if(!/^[0-9a-fA-F-]{32,36}$/.test(code))return {ok:false,err:L('كود المعلمة غير صحيح','Teacher code is incorrect')};
     const r=await sb.rpc('teacher_name_by_code',{code});
-    if(r.error)return {ok:false,err:L('تعذر التحقق من الكود، تأكدي من الاتصال وحاولي مرة أخرى','Could not verify the code. Check the connection and try again')};
+    if(r.error)return {ok:false,err:L('تعذر التحقق من الكود، تأكد من الاتصال وحاول مرة أخرى','Could not verify the code. Check the connection and try again')};
     const t=r.data&&r.data[0];if(!t)return {ok:false,err:L('كود المعلمة غير صحيح','Teacher code is incorrect')};
     const lr=await sb.rpc('link_to_teacher',{code:t.id});
-    if(lr.error||lr.data===false)return {ok:false,err:L('تعذر الربط بالمعلمة، حاولي مرة أخرى','Could not link to the teacher. Try again')};
+    if(lr.error||lr.data===false)return {ok:false,err:L('تعذر الربط بالمعلمة، حاول مرة أخرى','Could not link to the teacher. Try again')};
     await loadProfile();return {ok:true,name:t.display_name||''};}
   function mountLinkBox(){
     const card=document.querySelector('.tb-acc-card');
@@ -253,11 +253,11 @@ window.LN=(()=>{
     b.style.cssText='font-family:Naskh,serif;background:#fff;border:2px solid #e9b7c9;border-radius:18px;padding:14px 18px;margin-top:12px;color:#7c2d49';
     const ttl='font-size:16px;font-weight:700;margin-bottom:8px';
     if(linked){
-      b.innerHTML='<div style="'+ttl+'">'+L('أنتِ مرتبطة بمعلمتك','You are linked to your teacher')+'</div><div id="lnLinkName" style="font-size:14px"></div>';
+      b.innerHTML='<div style="'+ttl+'">'+L('أنت مرتبط بمعلمتك','You are linked to your teacher')+'</div><div id="lnLinkName" style="font-size:14px"></div>';
       sb.rpc('teacher_name_by_code',{code:profile.teacher_id}).then(r=>{const t=r.data&&r.data[0];const el=b.querySelector('#lnLinkName');if(el&&t&&t.display_name)el.textContent=t.display_name;});
     }else{
-      b.innerHTML='<div style="'+ttl+'">'+L('اربطي حسابك بمعلمتك','Link your account to your teacher')+'</div>'
-        +'<div style="font-size:13px;color:#a4748a;margin-bottom:8px">'+L('اكتبي كود المعلمة الذي أرسلته لك','Enter the teacher code she sent you')+'</div>'
+      b.innerHTML='<div style="'+ttl+'">'+L('اربط حسابك بمعلمتك','Link your account to your teacher')+'</div>'
+        +'<div style="font-size:13px;color:#a4748a;margin-bottom:8px">'+L('اكتب كود المعلمة الذي أرسلته لك','Enter the teacher code she sent you')+'</div>'
         +'<input id="lnLinkCode" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="'+L('كود المعلمة','Teacher code')+'" style="width:100%;box-sizing:border-box;padding:10px;border:2px solid #e9b7c9;border-radius:12px;font-size:15px;margin-bottom:8px">'
         +'<button id="lnLinkGo" style="background:#c16a7e;color:#fff;border:0;border-radius:12px;padding:9px 20px;font-family:Naskh,serif;font-size:15px;font-weight:700;cursor:pointer">'+L('ربط','Link')+'</button>'
         +'<div id="lnLinkMsg" style="font-size:14px;font-weight:700;margin-top:8px"></div>';
@@ -310,7 +310,7 @@ window.LN=(()=>{
     +'<button data-t="up" style="flex:1;padding:8px;border-radius:12px;border:2px solid #c16a7e;background:#fff;color:#7e4150;font-weight:700;font-family:Naskh">'+L('حساب جديد','New account')+'</button></div>'
     +'<div id="lnRole" style="display:none;gap:6px;margin-bottom:10px">'
     +'<button data-r="teacher" style="flex:1;padding:8px;border-radius:12px;border:2px solid #d9a44f;background:#d9a44f;color:#fff;font-weight:700;font-family:Naskh">'+L('أنا معلمة','I am a teacher')+'</button>'
-    +'<button data-r="student" style="flex:1;padding:8px;border-radius:12px;border:2px solid #d9a44f;background:#fff;color:#7e4150;font-weight:700;font-family:Naskh">'+L('أنا طالبة','I am a student')+'</button></div>'
+    +'<button data-r="student" style="flex:1;padding:8px;border-radius:12px;border:2px solid #d9a44f;background:#fff;color:#7e4150;font-weight:700;font-family:Naskh">'+L('أنا طالب/طالبة','I am a student')+'</button></div>'
     +'<div id="lnGWrap"><button id="lnGoogle" type="button" style="width:100%;padding:10px;border-radius:12px;border:2px solid #e8cfc0;background:#fff;color:#4a3a3f;font-weight:700;font-family:Naskh;font-size:15px;cursor:pointer">'+GOOGLE_G+''+L('المتابعة بحساب جوجل','Continue with Google')+'</button>'
      +'<div style="display:flex;align-items:center;gap:10px;margin:12px 0;color:#a98b7f;font-size:13px"><span style="flex:1;height:1px;background:#e8cfc0"></span>'+L('أو','or')+'<span style="flex:1;height:1px;background:#e8cfc0"></span></div></div>'
      +'<input id="lnName" placeholder="'+L('الاسم','Name')+'" style="display:none;width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:10px;border:2px solid #e8cfc0;font-family:Naskh;font-size:15px">'
@@ -318,7 +318,7 @@ window.LN=(()=>{
     +'<input id="lnPass" type="password" placeholder="'+L('كلمة السر','Password')+'" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:10px;border:2px solid #e8cfc0;font-family:Naskh;font-size:15px;direction:ltr;'+(en?'text-align:left':'text-align:right')+'">'
     +'<input id="lnCode" placeholder="'+L('كود المعلمة (اختياري)','Teacher code (optional)')+'" style="display:none;width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:10px;border:2px solid #e8cfc0;font-family:Naskh;font-size:13px;direction:ltr;'+(en?'text-align:left':'text-align:right')+'">'
     +'<button id="lnGo" style="width:100%;padding:11px;border-radius:12px;border:none;background:#7e4150;color:#fff;font-weight:700;font-family:Naskh;font-size:16px">'+L('دخول','Log in')+'</button>'
-     +'<button id="lnForgot" type="button" style="display:block;margin:12px auto 0;background:none;border:none;color:#7e4150;font-family:Naskh;font-size:15px;text-decoration:underline;cursor:pointer;padding:4px">'+L('نسيتي كلمة السر؟','Forgot password?')+'</button>'
+     +'<button id="lnForgot" type="button" style="display:block;margin:12px auto 0;background:none;border:none;color:#7e4150;font-family:Naskh;font-size:15px;text-decoration:underline;cursor:pointer;padding:4px">'+L('نسيت كلمة السر؟','Forgot password?')+'</button>'
      +'<button id="lnBack" type="button" style="display:none;margin:12px auto 0;background:none;border:none;color:#7e4150;font-family:Naskh;font-size:15px;text-decoration:underline;cursor:pointer;padding:4px">'+L('الرجوع لتسجيل الدخول','Back to log in')+'</button>'
     +'<div id="lnMsg" style="margin-top:10px;text-align:center;font-size:14px;color:#a98b7f;min-height:20px"></div></div>';
     let mode='in',role='student';
@@ -336,7 +336,7 @@ window.LN=(()=>{
       const fg=mode==='forgot';
       $('#lnTabs').style.display=fg?'none':'flex';$('#lnTitle').style.display=fg?'block':'none';
       if(fg){$('#lnRole').style.display='none';nameEl.style.display='none';codeEl.style.display='none';
-        idEl.placeholder=L('اكتبي بريدك الإلكتروني','Enter your email');goEl.textContent=L('إرسال رابط إعادة التعيين','Send reset link');}
+        idEl.placeholder=L('اكتب بريدك الإلكتروني','Enter your email');goEl.textContent=L('إرسال رابط إعادة التعيين','Send reset link');}
       passEl.style.display=fg?'none':'block';$('#lnGWrap').style.display=fg?'none':'block';
       $('#lnForgot').style.display=mode==='in'?'block':'none';$('#lnBack').style.display=fg?'block':'none';
       msgEl.textContent='';}
@@ -346,7 +346,7 @@ window.LN=(()=>{
         if(mode==='up'&&role==='student'&&codeEl.value.trim()){try{localStorage.setItem('ln:pendingCode',codeEl.value.trim());}catch(e){}}
         const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:siteBase()}});
         if(error)throw error;}
-      catch(e){msgEl.style.color='#c0392b';msgEl.textContent=L('تعذر الدخول بحساب جوجل. حاولي مرة أخرى.','Could not sign in with Google. Try again.');}};
+      catch(e){msgEl.style.color='#c0392b';msgEl.textContent=L('تعذر الدخول بحساب جوجل. حاول مرة أخرى.','Could not sign in with Google. Try again.');}};
     container.querySelector('#lnForgot').onclick=()=>{mode='forgot';refresh();};
     container.querySelector('#lnBack').onclick=()=>{mode='in';refresh();};
     container.querySelectorAll('#lnTabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.t;refresh();});
@@ -356,10 +356,10 @@ window.LN=(()=>{
       if(mode==='forgot'){
         msgEl.style.color='#a98b7f';
         const em=idEl.value.trim();
-        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msgEl.style.color='#c0392b';msgEl.textContent=L('اكتبي بريدا إلكترونيا صحيحا','Enter a valid email address');return;}
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msgEl.style.color='#c0392b';msgEl.textContent=L('اكتب بريدًا إلكترونيًا صحيحًا','Enter a valid email address');return;}
         msgEl.textContent=L('لحظات...','One moment...');goEl.disabled=true;
         try{await sendReset(em);}catch(e){console.warn(e)}
-        msgEl.style.color='#2e7d4f';msgEl.textContent=L('لو البريد ده له حساب، بعتنالك رابط إعادة التعيين. شوفي صندوق الوارد والرسائل غير المرغوبة.','If this email has an account, we sent a reset link. Check your inbox and spam.');
+        msgEl.style.color='#2e7d4f';msgEl.textContent=L('إذا كان لهذا البريد حساب فقد أرسلنا إليه رابط إعادة التعيين. تحقق من صندوق الوارد والرسائل غير المرغوبة.','If this email has an account, we sent a reset link. Check your inbox and spam.');
         goEl.disabled=false;return;}
       msgEl.style.color='#a98b7f';msgEl.textContent=L('لحظات...','One moment...');goEl.disabled=true;
       try{
@@ -374,7 +374,7 @@ window.LN=(()=>{
       }catch(e){msgEl.style.color='#c0392b';msgEl.textContent=e.message;}
       goEl.disabled=false;};
     refresh();
-    try{if(sessionStorage.getItem('ln:pwchanged')){msgEl.style.color='#2e7d4f';msgEl.textContent=L('اتغيرت كلمة السر. سجلي الدخول.','Password changed. Please log in.');}}catch(e){}}
+    try{if(sessionStorage.getItem('ln:pwchanged')){msgEl.style.color='#2e7d4f';msgEl.textContent=L('تم تغيير كلمة السر. سجّل الدخول.','Password changed. Please log in.');}}catch(e){}}
 
   /* ---------------- forgot password / recovery ---------------- */
   function siteBase(){return location.origin+location.pathname.replace(/(board|game|welcome)\/[^/]*$/,'').replace(/[^/]*$/,'');}
@@ -391,21 +391,21 @@ window.LN=(()=>{
     o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#faf5f0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 14px;box-sizing:border-box';
     const inp='width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px;border-radius:10px;border:2px solid #e8cfc0;font-family:Naskh;font-size:15px;direction:ltr';
     o.innerHTML='<div style="width:100%;max-width:360px;background:#fffdf6;border:2px solid #e8cfc0;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(124,45,73,.15);font-family:Naskh,serif">'
-      +'<div style="text-align:center;font-weight:700;color:#7e4150;font-size:19px;margin-bottom:12px">'+L('اختاري كلمة سر جديدة','Choose a new password')+'</div>'
+      +'<div style="text-align:center;font-weight:700;color:#7e4150;font-size:19px;margin-bottom:12px">'+L('اختر كلمة سر جديدة','Choose a new password')+'</div>'
       +'<input id="lnNp1" type="password" placeholder="'+L('كلمة السر الجديدة (٦ أحرف على الأقل)','New password (at least 6 characters)')+'" style="'+inp+'">'
-      +'<input id="lnNp2" type="password" placeholder="'+L('أعيدي كتابة كلمة السر','Confirm new password')+'" style="'+inp+'">'
+      +'<input id="lnNp2" type="password" placeholder="'+L('أعد كتابة كلمة السر','Confirm new password')+'" style="'+inp+'">'
       +'<button id="lnNpGo" style="width:100%;padding:11px;border-radius:12px;border:none;background:#7e4150;color:#fff;font-weight:700;font-family:Naskh;font-size:16px">'+L('حفظ كلمة السر','Save password')+'</button>'
       +'<div id="lnNpMsg" style="margin-top:10px;text-align:center;font-size:14px;color:#a98b7f;min-height:20px"></div></div>';
     document.body.appendChild(o);
     const m=o.querySelector('#lnNpMsg'),go=o.querySelector('#lnNpGo');
     go.onclick=async()=>{
       const a=o.querySelector('#lnNp1').value,b=o.querySelector('#lnNp2').value;m.style.color='#c0392b';
-      if(a.length<6){m.textContent=L('كلمة السر لازم ٦ أحرف على الأقل','Password must be at least 6 characters');return;}
+      if(a.length<6){m.textContent=L('كلمة السر يجب أن تكون ٦ أحرف على الأقل','Password must be at least 6 characters');return;}
       if(a!==b){m.textContent=L('كلمتا السر غير متطابقتين','Passwords do not match');return;}
       go.disabled=true;m.style.color='#a98b7f';m.textContent=L('لحظات...','One moment...');
       const {error}=await sb.auth.updateUser({password:a});
       if(error){go.disabled=false;m.style.color='#c0392b';
-        m.textContent=/expired|invalid|session/i.test(error.message||'')?L('انتهت صلاحية الرابط. اطلبي رابطا جديدا.','This link has expired. Ask for a new one.'):L('تعذر حفظ كلمة السر. حاولي مرة أخرى.','Could not save the password. Try again.');return;}
+        m.textContent=/expired|invalid|session/i.test(error.message||'')?L('انتهت صلاحية الرابط. اطلب رابطًا جديدًا.','This link has expired. Ask for a new one.'):L('تعذر حفظ كلمة السر. حاول مرة أخرى.','Could not save the password. Try again.');return;}
       try{sessionStorage.setItem('ln:pwchanged','1');}catch(e){}
       try{await sb.auth.signOut();}catch(e){}
       try{history.replaceState(null,'',siteBase());}catch(e){}
