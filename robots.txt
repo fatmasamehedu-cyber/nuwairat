@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fatmasamehedu-cyber.github.io/lisanura/sitemap.xml
+Sitemap: https://fatmasamehedu-cyber.github.io/nuwairat/sitemap.xml
