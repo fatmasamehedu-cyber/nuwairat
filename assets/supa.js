@@ -300,7 +300,7 @@ window.LN=(()=>{
   function renderAuth(container,opts){
     opts=opts||{};
     const en=lang()==='en';
-    const lbase=location.pathname.indexOf('/board/')>-1?'../assets/':'assets/';
+    const lbase=/\/(board|game)\//.test(location.pathname)?'../assets/':'assets/'; /* one folder deep */
     container.innerHTML=
     '<div dir="'+(en?'ltr':'rtl')+'" style="font-family:Naskh,serif;max-width:340px;margin:0 auto;background:#fffdf6;border:2px solid #e8cfc0;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(124,45,73,.15)">'
     +'<div style="text-align:center;margin-bottom:6px"><img src="'+lbase+(en?'logo-en.webp?v=4':'logo-ar.webp?v=4')+'" alt="نُوَيْرات" style="height:64px;width:auto;max-width:100%"></div>'
