@@ -15,9 +15,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR" crossorigin="anonymous"></script>
 <script src="../assets/supa-config.js?v=5"></script>
-<script src="../assets/supa.js?v=23"></script>
+<script src="../assets/supa.js?v=24"></script>
 <script src="../assets/gate.js?v=12"></script>
-<script src="../assets/home2.js?v=29"></script>
+<script src="../assets/home2.js?v=30"></script>
 <style>
 @font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Regular.ttf') format('truetype');font-weight:400}
 @font-face{font-family:'Naskh';src:url('../fonts/NotoNaskhArabic-Bold.ttf') format('truetype');font-weight:700}
@@ -2064,9 +2064,9 @@ function buildAcct(body){
     w.innerHTML=html;
     if(lang==='en')translateDOM(w,true);
     w.querySelector('b').textContent=p.display_name||'';
-    const codeEl=w.querySelector('#acCode');if(codeEl)codeEl.textContent=LN.teacherCode();
+    const codeEl=w.querySelector('#acCode');let invC='';if(codeEl){codeEl.textContent='…';LN.inviteCode().then(c=>{invC=c||'';codeEl.textContent=invC||'…';});}
     const cp=w.querySelector('#acCopy');
-    if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(LN.teacherCode());toast('اتنسخ الكود');}catch(e){console.warn(e)}};
+    if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(invC);toast('اتنسخ الكود');}catch(e){console.warn(e)}};
     const stEl=w.querySelector('#acStudents');
     if(stEl)LN.listStudents().then(ss=>{stEl.textContent=tt('الطلاب المرتبطين: ')+arNum(ss.length);});
     w.querySelector('#acOut').onclick=async()=>{await LN.signOut();location.reload();};});}

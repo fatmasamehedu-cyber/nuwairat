@@ -59,7 +59,7 @@ window.LN=(()=>{
     let teacherCodeOk=null;
     if(teacherCode&&teacherCode.trim()){
       /* check the format before creating anything, so a typo never leaves a half-made account */
-      if(!/^[0-9a-fA-F-]{32,36}$/.test(teacherCode.trim()))throw new Error(L('كود المعلمة غير صحيح','Teacher code is incorrect'));
+      if(!/^[A-Za-z0-9-]{6,36}$/.test(teacherCode.trim()))throw new Error(L('كود المعلمة غير صحيح','Teacher code is incorrect'));
       teacherCodeOk=teacherCode.trim();}
     const {data,error}=await sb.auth.signUp({email:studentEmail(username),password:pin,
       options:{data:{role:'student',display_name:(name||'').trim()||L('طالب/طالبة','Student')}}});
@@ -70,11 +70,9 @@ window.LN=(()=>{
       /* the account exists now: a bad code must not block her, it only leaves her unlinked */
       let warn=null;
       try{
-        const r=await sb.rpc('teacher_name_by_code',{code:teacherCodeOk});
+        const r=await sb.rpc('join_teacher',{invite:teacherCodeOk});
         const t=r.data&&r.data[0];
         if(r.error||!t)warn=L('تم إنشاء حسابك، لكن كود المعلمة غير صحيح. اربط حسابك بمعلمتك من صفحة حسابك.','Your account was created, but the teacher code was not correct. Link it from your account page.');
-        else{const lr=await sb.rpc('link_to_teacher',{code:t.id});
-          if(lr.error||lr.data===false)warn=L('تم إنشاء حسابك، لكن الربط بالمعلمة لم يتم. جرّبه من صفحة حسابك.','Your account was created, but linking to your teacher did not go through. Try it from your account page.');}
       }catch(e){warn=L('تم إنشاء حسابك، لكن تعذر التحقق من كود المعلمة. اربط حسابك من صفحة حسابك.','Your account was created, but the teacher code could not be checked. Link it from your account page.');}
       await loadProfile();
       return {user,profile,warn};}
@@ -232,12 +230,10 @@ window.LN=(()=>{
   async function linkTeacherByCode(code){
     await init();if(!user)return {ok:false,err:L('سجّل الدخول أولًا','Log in first')};
     code=(code||'').trim();
-    if(!/^[0-9a-fA-F-]{32,36}$/.test(code))return {ok:false,err:L('كود المعلمة غير صحيح','Teacher code is incorrect')};
-    const r=await sb.rpc('teacher_name_by_code',{code});
-    if(r.error)return {ok:false,err:L('تعذر التحقق من الكود، تأكد من الاتصال وحاول مرة أخرى','Could not verify the code. Check the connection and try again')};
+    if(!/^[A-Za-z0-9-]{6,36}$/.test(code))return {ok:false,err:L('كود المعلمة غير صحيح','Teacher code is incorrect')};
+    const r=await sb.rpc('join_teacher',{invite:code});
+    if(r.error)return {ok:false,err:L('تعذر الربط بالمعلمة، تأكد من الاتصال وحاول مرة أخرى','Could not link to the teacher. Check the connection and try again')};
     const t=r.data&&r.data[0];if(!t)return {ok:false,err:L('كود المعلمة غير صحيح','Teacher code is incorrect')};
-    const lr=await sb.rpc('link_to_teacher',{code:t.id});
-    if(lr.error||lr.data===false)return {ok:false,err:L('تعذر الربط بالمعلمة، حاول مرة أخرى','Could not link to the teacher. Try again')};
     await loadProfile();return {ok:true,name:t.display_name||''};}
   function mountLinkBox(){
     const card=document.querySelector('.tb-acc-card');
@@ -254,7 +250,7 @@ window.LN=(()=>{
     const ttl='font-size:16px;font-weight:700;margin-bottom:8px';
     if(linked){
       b.innerHTML='<div style="'+ttl+'">'+L('أنت مرتبط بمعلمتك','You are linked to your teacher')+'</div><div id="lnLinkName" style="font-size:14px"></div>';
-      sb.rpc('teacher_name_by_code',{code:profile.teacher_id}).then(r=>{const t=r.data&&r.data[0];const el=b.querySelector('#lnLinkName');if(el&&t&&t.display_name)el.textContent=t.display_name;});
+      sb.rpc('my_teacher_name').then(r=>{const el=b.querySelector('#lnLinkName');if(el&&r.data)el.textContent=r.data;});
     }else{
       b.innerHTML='<div style="'+ttl+'">'+L('اربط حسابك بمعلمتك','Link your account to your teacher')+'</div>'
         +'<div style="font-size:13px;color:#a4748a;margin-bottom:8px">'+L('اكتب كود المعلمة الذي أرسلته لك','Enter the teacher code she sent you')+'</div>'
@@ -437,7 +433,20 @@ window.LN=(()=>{
     await init();if(!user)return null;
     try{const {data,error}=await sb.rpc('my_students_activity');return error?null:(data||[]);}catch(e){console.warn(e);return null;}}
 
-  return {init,configured,renderAuth,
+  async function inviteCode(){ /* teacher: the code she shares with students (separate from her live-board id) */
+    await init();if(!user)return null;
+    try{const {data,error}=await sb.rpc('my_invite_code');return error?null:(data||null);}catch(e){console.warn(e);return null;}}
+  async function rotateInviteCode(){ /* teacher: new code, the old one stops working; linked students stay linked */
+    await init();const {data,error}=await sb.rpc('rotate_invite_code');if(error)throw error;return data;}
+  async function resetStudentPin(studentId,pin){ /* teacher: set a new 6-digit PIN for one of her students */
+    await init();const {data,error}=await sb.rpc('teacher_reset_student_pin',{student:studentId,new_pin:pin});
+    if(error){const m=error.message||'';
+      if(/no PIN account/i.test(m))throw new Error(L('هذه الطالبة تدخل بإيميل أو جوجل، استخدمي نسيت كلمة السر','This student signs in with email or Google. Use forgot password instead'));
+      if(/6 digits/i.test(m))throw new Error(L('الرقم السري ٦ أرقام','PIN must be 6 digits'));
+      throw new Error(L('تعذر تغيير الرقم السري','Could not change the PIN'));}
+    return data===true;}
+
+  return {init,configured,renderAuth,inviteCode,rotateInviteCode,resetStudentPin,
     signUpTeacher,signUpStudent,signIn,signOut,sendReset,showRecovery,
     saveBoard,saveBoardNow,loadBoard,shareBoard,loadShared,
     uploadBook,listBooks,downloadBook,deleteBook,

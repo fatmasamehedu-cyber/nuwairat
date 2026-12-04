@@ -370,7 +370,8 @@ function arNum(n){return String(n).replace(/\d/g,function(c){return '٠١٢٣٤�
 function backSvg(en){return '<svg viewBox="0 0 24 24"><path d="'+(en?'M15 6l-6 6 6 6':'M9 6l6 6-6 6')+'"/></svg>';}
 var HOME_SVG='<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg>';
 function copyCode(btn,en){
-  var code=(window.LN&&LN.teacherCode&&LN.teacherCode())||'';
+  var ce0=btn.parentNode&&btn.parentNode.querySelector('.tb-code');
+  var code=(ce0&&ce0.getAttribute('data-code'))||'';
   if(!code)return;
   function done(){btn.textContent=en?'Copied ✓':'تم النسخ ✓';setTimeout(function(){btn.textContent=en?'Copy code':'نسخ الكود';},1600);}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,done);return;}
@@ -380,13 +381,19 @@ function copyCode(btn,en){
 }
 function codeBlock(en){
   return '<p class="tb-code-l">'+(en?'Your teacher code (share it with your students):':'كود المعلمة (شاركيه مع طالباتك عند تسجيلهن):')+'</p>'
-    +'<div class="tb-code"></div><button type="button" class="tb-copy"></button>';
+    +'<div class="tb-code"></div><button type="button" class="tb-copy"></button> <button type="button" class="tb-copy tb-rot"></button>';
 }
 function wireCode(root,en){
-  var code=(window.LN&&LN.teacherCode&&LN.teacherCode())||'';
-  var ce=root.querySelector('.tb-code');if(ce)ce.textContent=code;
+  var ce=root.querySelector('.tb-code');
+  function showCode(c){if(ce){ce.setAttribute('data-code',c||'');ce.textContent=c||'…';}}
+  showCode('');
+  if(window.LN&&LN.inviteCode)LN.inviteCode().then(function(c){showCode(c);});
   var cp=root.querySelector('.tb-copy');
   if(cp){cp.textContent=en?'Copy code':'نسخ الكود';cp.onclick=function(){copyCode(cp,en);};}
+  var rt=root.querySelector('.tb-rot');
+  if(rt){rt.textContent=en?'New code':'كود جديد';rt.onclick=function(){
+    if(!confirm(en?'The old code will stop working. Students already linked to you stay linked. Continue?':'الكود القديم هيقف يشتغل. الطالبات المرتبطات بيكي فعلاً هيفضلوا مرتبطات. نكمل؟'))return;
+    LN.rotateInviteCode().then(function(c){showCode(c);alert(en?'New code: '+c:'الكود الجديد: '+c);},function(){alert(en?'Could not change the code. Try again.':'تعذر تغيير الكود. حاولي مرة أخرى.');});};}
 }
 function openAccount(){
   var en=isEn();
@@ -488,6 +495,14 @@ function openStudents(){
           });
           var card=d.createElement('div');card.className='tb-st-card';card.innerHTML=h2;
           card.querySelector('.tb-st-name span').textContent=st.display_name||(en?'Student':'طالبة');
+          var rb=d.createElement('button');rb.type='button';rb.className='tb-copy';rb.style.marginTop='8px';rb.textContent=en?'Reset PIN':'تغيير الرقم السري';
+          rb.onclick=function(){
+            var sug=String(Math.floor(100000+Math.random()*900000));
+            var v=prompt(en?'New 6-digit PIN for '+(st.display_name||'this student'):'الرقم السري الجديد (٦ أرقام) لـ '+(st.display_name||'الطالبة'),sug);
+            if(v===null)return;v=String(v).trim().replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);});
+            if(!/^\d{6}$/.test(v)){alert(en?'The PIN must be exactly 6 digits.':'الرقم السري لازم يكون ٦ أرقام.');return;}
+            LN.resetStudentPin(st.id,v).then(function(){alert(en?'Done. The new PIN is '+v+'. Tell the student.':'تم. الرقم السري الجديد: '+v+'. قوليه للطالبة.');},function(e){alert(e&&e.message||'Error');});};
+          card.appendChild(rb);
           body.appendChild(card);
         });
       }
