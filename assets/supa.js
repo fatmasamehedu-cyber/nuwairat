@@ -61,11 +61,13 @@ window.LN=(()=>{
         const host=(anchor&&anchor.parentElement)||document.body;
         host.insertBefore(slot,anchor&&anchor.nextSibling?anchor.nextSibling:null);}
       slot.innerHTML='';
+      let tmr=null;
       try{
         window.turnstile.render(slot,{sitekey:TS_KEY,language:'ar',theme:'light',
-          callback:t=>res(t),
-          'error-callback':()=>rej(new Error(L('تعذّر التحقق من أنك لست روبوتًا. حاولي مرة أخرى.','Could not verify you are not a robot. Try again.'))),
-          'timeout-callback':()=>rej(new Error(L('انتهت مهلة التحقق. حاولي مرة أخرى.','The check timed out. Try again.')))});
+          callback:t=>{clearTimeout(tmr);res(t);},
+          'error-callback':()=>{clearTimeout(tmr);rej(new Error(L('تعذّر التحقق من أنك لست روبوتًا. حاولي مرة أخرى.','Could not verify you are not a robot. Try again.')));},
+          'timeout-callback':()=>{clearTimeout(tmr);rej(new Error(L('انتهت مهلة التحقق. حاولي مرة أخرى.','The check timed out. Try again.')));}});
+        tmr=setTimeout(()=>rej(new Error(L('تعذّر التحقق من أنك لست روبوتًا. أعد المحاولة بعد لحظات.','Could not verify you are not a robot. Try again in a moment.'))),20000);
       }catch(e){rej(e);}
     }));}
   function clearCaptcha(){const slot=document.getElementById('lnCaptchaSlot');if(slot){try{window.turnstile&&window.turnstile.reset(slot);}catch(e){}slot.innerHTML='';}}
