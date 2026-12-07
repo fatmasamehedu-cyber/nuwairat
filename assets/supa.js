@@ -418,10 +418,13 @@ window.LN=(()=>{
     const {error}=await sb.from('shared_boards').insert({id,state});
     if(error)throw new Error(L('تعذر حفظ المشاركة','Could not save the share'));
     return id;}
-  async function loadShared(id){ /* anyone with the link may read */
+  async function loadShared(id){ /* anyone with the link may read; a link stops working 24 hours after it was created */
     await init();
     try{const {data}=await sb.rpc('get_shared_board',{board_id:id});
-      const row=Array.isArray(data)?data[0]:data;return row?row.state:null;}catch(e){return null;}}
+      const row=Array.isArray(data)?data[0]:data;
+      if(!row)return {status:'missing'};
+      if(row.expired)return {status:'expired'};
+      return {status:'ok',state:row.state};}catch(e){return {status:'error'};}}
 
   async function isAdmin(){ /* true only for the site owner; false before the SQL exists */
     await init();if(!user)return false;

@@ -347,6 +347,8 @@ const T={"الرئيسية":"Home",
 "تنزيل صورة للصفحة":"Download page as image",
 "تنزيل كل الصفحات PDF":"Download all pages as PDF",
 "مشاركة مع الطالب برابط":"Share with student (link)",
+"انتهت صلاحية هذا الرابط. اطلب من معلمك رابطًا جديدًا.":"This link has expired. Ask your teacher for a new one.",
+"انتهت صلاحية هذا الرابط. اطلبي من معلمتك رابطًا جديدًا.":"This link has expired. Ask your teacher for a new one.",
 "ملء الشاشة":"Full screen",
 "أدوات الحصة":"Lesson tools",
 "حسابي":"My account",
@@ -1555,13 +1557,15 @@ document.getElementById('shareBtn').onclick=()=>{openSharePanel();};
 function snapshotLink(){
   const json=JSON.stringify(state,(k,v)=>k==='_img'?undefined:v);
   return location.origin+location.pathname+'#s='+LZString.compressToEncodedURIComponent(json);}
+function studentIsGirl(){try{return JSON.parse(localStorage.getItem('letters-city:gender.v1'))==='girl';}catch(e){return false;}}
 function loadFromHash(){
   const h=location.hash;const liveM=h.match(/[#&]live=([A-Za-z0-9-]+)/);const sM=h.match(/[#&]s=([A-Za-z0-9+/%$()-]+)/);
   if(liveM){joinLive(liveM[1]);return true;}
   if(sM){const v=decodeURIComponent(sM[1]);
     if(/^[A-Za-z0-9]{6,12}$/.test(v)&&window.LN&&LN.configured()){ /* short cloud share id */
-      LN.init().then(()=>LN.loadShared(v)).then(s=>{
-        if(s&&s.pages){state=s;readOnly=false;snapshotView=true;rehydrate();fit();syncPageUI();toast('فتحت سبورة مشاركة');}
+      LN.init().then(()=>LN.loadShared(v)).then(r=>{
+        if(r&&r.status==='ok'&&r.state&&r.state.pages){state=r.state;readOnly=false;snapshotView=true;rehydrate();fit();syncPageUI();toast('فتحت سبورة مشاركة');}
+        else if(r&&r.status==='expired')toast(studentIsGirl()?'انتهت صلاحية هذا الرابط. اطلبي من معلمتك رابطًا جديدًا.':'انتهت صلاحية هذا الرابط. اطلب من معلمك رابطًا جديدًا.');
         else toast('رابط المشاركة غير صالح');});
       return true;}
     try{const s=JSON.parse(LZString.decompressFromEncodedURIComponent(v));
