@@ -280,7 +280,7 @@ function buildOv(){
     +'<img class="hn-teach" src="'+AB+'teacher-full-6VQNEAGQ.webp?v=2" alt=""></div>';
   /* continue card */
   var lp=lastPlayed();
-  h+='<div class="hn-cont"><p class="hn-cont-t">'+(en?'Continue where you left off':(gender()==='boy'?'اكمل من حيث وقفت':'اكملي من حيث وقفتي'))+'</p>';
+  h+='<div class="hn-cont"><p class="hn-cont-t">'+(en?'Continue where you left off':(gender()==='boy'?'أكمل من حيث توقفت':'أكملي من حيث توقفتِ'))+'</p>';
   if(lp){
     h+='<p class="hn-cont-l">'+esc(stripT(lp.title))+(lp.plays>1?' · '+(en?lp.plays+' plays':(lp.plays===2?'مرتين':(lp.plays>=3&&lp.plays<=10?lp.plays+' مرات':lp.plays+' مرة'))):'')+'</p>';
     if(lp.key==='letters'){var f=lettersFraction();if(f>0)h+='<div class="hn-cont-bar"><div class="hn-cont-f" style="width:'+Math.round(f*100)+'%"></div></div>';}
@@ -392,7 +392,7 @@ function wireCode(root,en){
   if(cp){cp.textContent=en?'Copy code':'نسخ الكود';cp.onclick=function(){copyCode(cp,en);};}
   var rt=root.querySelector('.tb-rot');
   if(rt){rt.textContent=en?'New code':'كود جديد';rt.onclick=function(){
-    if(!confirm(en?'The old code will stop working. Students already linked to you stay linked. Continue?':'الكود القديم هيقف يشتغل. الطالبات المرتبطات بيكي فعلاً هيفضلوا مرتبطات. نكمل؟'))return;
+    if(!confirm(en?'The old code will stop working. Students already linked to you stay linked. Continue?':'سيتوقف الكود القديم عن العمل. الطالبات المرتبطات بكِ سيبقين مرتبطات. هل نكمل؟'))return;
     LN.rotateInviteCode().then(function(c){showCode(c);alert(en?'New code: '+c:'الكود الجديد: '+c);},function(){alert(en?'Could not change the code. Try again.':'تعذر تغيير الكود. حاولي مرة أخرى.');});};}
 }
 function openAccount(){
@@ -418,7 +418,7 @@ function openAccount(){
   var cl=ov3.querySelector('.tb-acc-close');cl.textContent=en?'Close':'إغلاق';
   cl.onclick=function(){ov3.remove();ovTab=null;paintTabs();};
   ov3.addEventListener('click',function(e){if(e.target===ov3){ov3.remove();ovTab=null;paintTabs();}});
-  out.onclick=function(){out.disabled=true;out.textContent=en?'Signing out...':'جاري تسجيل الخروج...';
+  out.onclick=function(){out.disabled=true;out.textContent=en?'Signing out...':'جارٍ تسجيل الخروج...';
     if(window.LN&&LN.signOut)LN.signOut().then(function(){location.reload();},function(){location.reload();});
     else location.reload();};
   d.body.appendChild(ov3);
@@ -500,8 +500,8 @@ function openStudents(){
             var sug=String(Math.floor(100000+Math.random()*900000));
             var v=prompt(en?'New 6-digit PIN for '+(st.display_name||'this student'):'الرقم السري الجديد (٦ أرقام) لـ '+(st.display_name||'الطالبة'),sug);
             if(v===null)return;v=String(v).trim().replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);});
-            if(!/^\d{6}$/.test(v)){alert(en?'The PIN must be exactly 6 digits.':'الرقم السري لازم يكون ٦ أرقام.');return;}
-            LN.resetStudentPin(st.id,v).then(function(){alert(en?'Done. The new PIN is '+v+'. Tell the student.':'تم. الرقم السري الجديد: '+v+'. قوليه للطالبة.');},function(e){alert(e&&e.message||'Error');});};
+            if(!/^\d{6}$/.test(v)){alert(en?'The PIN must be exactly 6 digits.':'يجب أن يتكون الرقم السري من ٦ أرقام.');return;}
+            LN.resetStudentPin(st.id,v).then(function(){alert(en?'Done. The new PIN is '+v+'. Tell the student.':'تم. الرقم السري الجديد: '+v+'. أخبري الطالبة به.');},function(e){alert(e&&e.message||'Error');});};
           card.appendChild(rb);
           body.appendChild(card);
         });
