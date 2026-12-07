@@ -28,4 +28,5 @@ document.getElementById('tg').textContent=l==='ar'?'English':'العربية';
 document.getElementById('lg').src=l==='ar'?'assets/logo-ar.webp':'assets/logo-en.webp';
 document.querySelectorAll('.bar span,p span').forEach(function(s){if(s.classList.contains('en'))s.style.display=l==='ar'?'none':'inline';if(s.classList.contains('ar'))s.style.display=l==='ar'?'inline':'none'})}
 ap(l);document.getElementById('tg').onclick=function(){l=l==='ar'?'en':'ar';try{localStorage.setItem(k,l)}catch(e){}ap(l)}})();
-</script></body></html>
+</script><script src="assets/sw-reg.js?v=1" defer></script>
+</body></html>
