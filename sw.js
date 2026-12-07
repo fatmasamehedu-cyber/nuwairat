@@ -1,8 +1,9 @@
 /* Nuwairat service worker.
    Rule: online means fresh. Every same-origin request goes to the network first and the
    cache is only a fallback, so a new deploy is picked up on the next page load.
-   Bump VERSION on every deploy that needs the old cache dropped. */
-const VERSION = 'nw-v1-2026-12-07';
+   Every fetch revalidates with the server (cache: 'no-cache'), so a deploy is never masked
+   by the browser's HTTP cache either. Bump VERSION on every deploy that needs the old cache dropped. */
+const VERSION = 'nw-v2-2026-12-07';
 const CACHE = VERSION;
 const OFFLINE = 'offline.html';
 const PRECACHE = [OFFLINE, 'index.html', 'welcome/', 'manifest.webmanifest'];
@@ -38,7 +39,7 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: 'no-cache' });
         if (fresh && fresh.ok) {
           const c = await caches.open(CACHE);
           c.put(req, fresh.clone());
@@ -57,7 +58,7 @@ self.addEventListener('fetch', (e) => {
 
   e.respondWith((async () => {
     try {
-      const fresh = await fetch(req);
+      const fresh = await fetch(req, { cache: 'no-cache' });
       if (fresh && fresh.ok && fresh.type === 'basic') {
         const c = await caches.open(CACHE);
         c.put(req, fresh.clone());
