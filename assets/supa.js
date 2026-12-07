@@ -113,8 +113,8 @@ window.LN=(()=>{
   async function signIn(idOrEmail,password){
     await init();
     const email=idOrEmail.includes('@')?idOrEmail.trim():studentEmail(idOrEmail);
-    const cap=await captchaToken();
-    const {data,error}=await sb.auth.signInWithPassword({email,password,options:{captchaToken:cap}});
+    let cap=null;try{cap=await captchaToken();}catch(e){} /* sign-in is not captcha-gated on this project: never block a student's login on it */
+    const {data,error}=await sb.auth.signInWithPassword({email,password,options:cap?{captchaToken:cap}:undefined});
     if(error){const m=error.message||'';
       if(/not confirmed/i.test(m))throw new Error(L('افتح بريدك واضغط رابط التأكيد أولًا، ثم سجّل الدخول','Open your email and tap the confirmation link first, then log in'));
       throw new Error(L('بيانات الدخول غير صحيحة','Incorrect login details'));}
