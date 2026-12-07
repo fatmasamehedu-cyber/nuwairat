@@ -13,10 +13,15 @@
       return LN.saveProgress('pref-gender',{gender:g,completed:false,last_played:new Date().toISOString()});
     }).catch(function(){});
   }
-  Storage.prototype.setItem=function(k,v){
-    sp.apply(this,arguments);
-    if(k===K&&this===localStorage){try{var g=JSON.parse(v);if(ok(g))save(g);}catch(e){}}
-  };
+  /* Hook the one key on this site's own localStorage instead of patching Storage.prototype,
+     so nothing else on the page (sessionStorage, libraries, other code) sees a changed setItem. */
+  try{
+    Object.defineProperty(localStorage,'setItem',{configurable:true,writable:true,
+      value:function(k,v){
+        sp.call(localStorage,k,v);
+        if(k===K){try{var g=JSON.parse(v);if(ok(g))save(g);}catch(e){}}
+      }});
+  }catch(e){}
   function sync(){
     if(!window.LN||!LN.configured())return;
     LN.init().then(function(){

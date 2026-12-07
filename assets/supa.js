@@ -64,7 +64,7 @@ window.LN=(()=>{
     const {data,error}=await sb.auth.signUp({email:studentEmail(username),password:pin,
       options:{data:{role:'student',display_name:(name||'').trim()||L('طالب/طالبة','Student')}}});
     if(error)throw new Error(arErr(error));
-    if(!data.session)throw new Error(L('التسجيل يحتاج تأكيد البريد — اطلب من الدعم إيقاف تأكيد البريد','Signup needs email confirmation. Ask support to turn off email confirmation'));
+    if(!data.session)throw new Error(L('تعذّر إتمام التسجيل الآن. أبلغي معلمتك بالمشكلة لتساعدك في إكمال التسجيل.','We could not finish creating the account just now. Tell your teacher about the problem so she can help you finish signing up.'));
     user=data.session.user;await loadProfile();
     if(teacherCodeOk){
       /* the account exists now: a bad code must not block her, it only leaves her unlinked */
