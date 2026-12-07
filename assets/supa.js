@@ -42,12 +42,41 @@ window.LN=(()=>{
     return profile;}
 
   /* ---------------- auth ---------------- */
+  /* ---------------- captcha (Cloudflare Turnstile) ---------------- */
+  const TS_KEY='0x4AAAAAAGjr2X6-W21oqiIm';
+  let tsReady=null;
+  function loadTurnstile(){
+    if(window.turnstile)return Promise.resolve();
+    if(tsReady)return tsReady;
+    tsReady=new Promise((res,rej)=>{const sc=document.createElement('script');
+      sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async=true;sc.defer=true;sc.onload=()=>res();sc.onerror=()=>rej(new Error('turnstile'));
+      document.head.appendChild(sc);});
+    return tsReady;}
+  function captchaToken(anchor){
+    return loadTurnstile().then(()=>new Promise((res,rej)=>{
+      let slot=document.getElementById('lnCaptchaSlot');
+      if(!slot){slot=document.createElement('div');slot.id='lnCaptchaSlot';
+        slot.style.cssText='margin:10px 0;display:flex;justify-content:center';
+        const host=(anchor&&anchor.parentElement)||document.body;
+        host.insertBefore(slot,anchor&&anchor.nextSibling?anchor.nextSibling:null);}
+      slot.innerHTML='';
+      try{
+        window.turnstile.render(slot,{sitekey:TS_KEY,language:'ar',theme:'light',
+          callback:t=>res(t),
+          'error-callback':()=>rej(new Error(L('تعذّر التحقق من أنك لست روبوتًا. حاولي مرة أخرى.','Could not verify you are not a robot. Try again.'))),
+          'timeout-callback':()=>rej(new Error(L('انتهت مهلة التحقق. حاولي مرة أخرى.','The check timed out. Try again.')))});
+      }catch(e){rej(e);}
+    }));}
+  function clearCaptcha(){const slot=document.getElementById('lnCaptchaSlot');if(slot){try{window.turnstile&&window.turnstile.reset(slot);}catch(e){}slot.innerHTML='';}}
+
   function studentEmail(username){return username.trim().toLowerCase().replace(/[^a-z0-9_.-]/g,'')+'@'+STUDENT_DOMAIN;}
 
   async function signUpTeacher(email,password,name){
     await init();
+    const cap=await captchaToken();
     const {data,error}=await sb.auth.signUp({email:email.trim(),password,
-      options:{data:{role:'teacher',display_name:name.trim()}}});
+      options:{data:{role:'teacher',display_name:name.trim()},captchaToken:cap}});
     if(error)throw new Error(arErr(error));
     if(!data.session)return {needsConfirm:true}; /* she confirms once from her inbox */
     user=data.session.user;await loadProfile();return {user,profile};}
@@ -61,8 +90,9 @@ window.LN=(()=>{
       /* check the format before creating anything, so a typo never leaves a half-made account */
       if(!/^[A-Za-z0-9-]{6,36}$/.test(teacherCode.trim()))throw new Error(L('كود المعلمة غير صحيح','Teacher code is incorrect'));
       teacherCodeOk=teacherCode.trim();}
+    const cap=await captchaToken();
     const {data,error}=await sb.auth.signUp({email:studentEmail(username),password:pin,
-      options:{data:{role:'student',display_name:(name||'').trim()||L('طالب/طالبة','Student')}}});
+      options:{data:{role:'student',display_name:(name||'').trim()||L('طالب/طالبة','Student')},captchaToken:cap}});
     if(error)throw new Error(arErr(error));
     if(!data.session)throw new Error(L('تعذّر إتمام التسجيل الآن. أبلغي معلمتك بالمشكلة لتساعدك في إكمال التسجيل.','We could not finish creating the account just now. Tell your teacher about the problem so she can help you finish signing up.'));
     user=data.session.user;await loadProfile();
@@ -81,7 +111,8 @@ window.LN=(()=>{
   async function signIn(idOrEmail,password){
     await init();
     const email=idOrEmail.includes('@')?idOrEmail.trim():studentEmail(idOrEmail);
-    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    const cap=await captchaToken();
+    const {data,error}=await sb.auth.signInWithPassword({email,password,options:{captchaToken:cap}});
     if(error){const m=error.message||'';
       if(/not confirmed/i.test(m))throw new Error(L('افتح بريدك واضغط رابط التأكيد أولًا، ثم سجّل الدخول','Open your email and tap the confirmation link first, then log in'));
       throw new Error(L('بيانات الدخول غير صحيحة','Incorrect login details'));}
@@ -378,7 +409,8 @@ window.LN=(()=>{
     await init();
     if(!sb)throw new Error('not configured');
     if(/@lisanura-students\.app$/i.test(email))return; /* student placeholder address: nothing to send */
-    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:siteBase()});
+    let cap=null;try{cap=await captchaToken();}catch(e){}
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:siteBase(),captchaToken:cap});
     if(error)console.warn(error.message);}
   function showRecovery(){
     if(document.getElementById('lnRecover'))return;
