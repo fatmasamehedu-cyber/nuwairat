@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src https://fatmasamehedu-cyber.github.io; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src https://fatmasamehedu-cyber.github.io; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حكايات نُوَيْرات | Nuwairat Tales</title>
 <meta name="description" content="ثمانون حكاية حديث للأطفال، بالعربية مع ترجمة إنجليزية. Eighty hadith stories for children, in Arabic with English subtitles.">
@@ -27,6 +27,11 @@
   .intro .lat{font-size:clamp(15px,2vw,19px);color:var(--soft);letter-spacing:.06em;margin:0 0 14px}
   .intro p{font-size:16px;margin:0 auto;max-width:680px}
   .intro .en{direction:ltr;color:var(--soft);font-size:15px;margin-top:8px}
+  .en-only{display:none}
+  body.lang-en .intro .lat{display:none}
+  body.lang-en .intro .ar-intro{display:none}
+  body.lang-en .intro .en{direction:ltr;color:var(--ink);font-size:16px;margin-top:0}
+  body.lang-en .en-only{display:block}
   main.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding:26px clamp(16px,4vw,48px) 60px;max-width:1400px;margin:0 auto}
   .ep{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
   .ep video{width:100%;aspect-ratio:16/9;background:#000;display:block}
@@ -43,12 +48,12 @@
 <body>
 <header class="top">
   <img src="../assets/logo-ar.webp" alt="نُوَيْرات">
-  <a class="back" href="../">الموقع · Site</a>
+  <a class="back" href="../" data-en="The site" data-ar="الموقع · Site">الموقع · Site</a>
 </header>
 <section class="intro">
-  <h1>حكايات نُوَيْرات</h1>
+  <h1 data-en="Nuwairat Tales" data-ar="حكايات نُوَيْرات">حكايات نُوَيْرات</h1>
   <p class="lat">NUWAIRAT TALES</p>
-  <p>ثمانون حكاية حديث للأطفال. كل حلقة تقول الحديث، ثم راويه، ثم الحكاية التي تحمله، بالعربية مع ترجمة إنجليزية. نص الحديث لا يتغيّر وهو دائمًا مشكول.</p>
+  <p class="ar-intro">ثمانون حكاية حديث للأطفال. كل حلقة تقول الحديث، ثم راويه، ثم الحكاية التي تحمله، بالعربية مع ترجمة إنجليزية. نص الحديث لا يتغيّر وهو دائمًا مشكول.</p>
   <p class="en">Eighty hadith stories for children. Each episode gives the hadith, then who narrated it, then the story that carries it, in Arabic with English subtitles.</p>
 </section>
 <main class="grid">
@@ -854,7 +859,9 @@
     </article>
 </main>
 <footer>
-  <p>الحكايات من إعداد فاطمة سامح · <a href="../">نُوَيْرات</a></p>
+  <p class="ar-intro">الحكايات من إعداد فاطمة سامح · <a href="../">نُوَيْرات</a></p>
+  <p class="en-only">Stories by Fatema Sameh · <a href="../">Nuwairat</a></p>
 </footer>
+<script src="stories.js" defer></script>
 </body>
 </html>
