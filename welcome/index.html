@@ -200,13 +200,10 @@ var AX={l:56,r:56,u:56,d:56};
 var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 var tx=0,ty=0,cx=0,cy=0,mode="auto",t0=performance.now(),idleAt=0,dragging=false,curAx=null,lastFrame=0,dom="h",vx=0,vy=0;
 function fsrc(ax,i){return i===0?"c.webp":"f-"+ax+(i<10?"0":"")+i+".webp"}
-function show(ax,pos){
- var i0=Math.floor(pos),fr=pos-i0,i1=fr>0.004?i0+1:i0;
- if(ax!=="c"&&i1>AX[ax]){i1=AX[ax];fr=0}
- var a=fsrc(ax,i0),b=fsrc(ax,i1);
+function show(){
+ var a="c.webp";
  if(layA.__k!==a){layA.src=a;layA.__k=a}
- if(layB.__k!==b){layB.src=b;layB.__k=b}
- layB.style.opacity=i1===i0?0:fr}
+ layB.style.opacity=0}
 function pick(){
  var mx=Math.abs(cx),my=Math.abs(cy);
  if(mx<0.006&&my<0.006){curAx=null;return null}
@@ -246,7 +243,7 @@ function frame(now){
  requestAnimationFrame(frame)}
 
 requestAnimationFrame(frame);
-addEventListener('load',function(){setTimeout(function(){window.__p=[];for(var a in AX)for(var i=1;i<=AX[a];i++){var m=new Image();m.src=fsrc(a,i);window.__p.push(m)}},400)});
+
 })();
 </script>
 <script src="../assets/sw-reg.js?v=1" defer></script>
