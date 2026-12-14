@@ -38,3 +38,33 @@
     }
   }, true);
 })();
+
+/* Thumbnails load as the reader scrolls, instead of all eighty at once when the
+   page opens. The address sits in data-poster and becomes the poster when the
+   card comes near the screen; the layout and the order do not change. */
+(function () {
+  var vids = document.querySelectorAll('video[data-poster]');
+  if (!vids.length) return;
+  function show(v) {
+    var src = v.getAttribute('data-poster');
+    if (!src) return;
+    v.setAttribute('poster', src);
+    v.removeAttribute('data-poster');
+  }
+  if (!('IntersectionObserver' in window)) {
+    for (var i = 0; i < vids.length; i++) show(vids[i]);
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    for (var k = 0; k < entries.length; k++) {
+      if (entries[k].isIntersecting) {
+        show(entries[k].target);
+        io.unobserve(entries[k].target);
+      }
+    }
+  }, { rootMargin: '700px 0px', threshold: 0 });
+  for (var j = 0; j < vids.length; j++) io.observe(vids[j]);
+  document.addEventListener('play', function (e) {
+    if (e.target && e.target.tagName === 'VIDEO') show(e.target);
+  }, true);
+})();

@@ -3,7 +3,7 @@
    cache is only a fallback, so a new deploy is picked up on the next page load.
    Every fetch revalidates with the server (cache: 'no-cache'), so a deploy is never masked
    by the browser's HTTP cache either. Bump VERSION on every deploy that needs the old cache dropped. */
-const VERSION = 'nw-v3-2026-12-07';
+const VERSION = 'nw-v4-2026-12-14';
 const CACHE = VERSION;
 const OFFLINE = 'offline.html';
 const PRECACHE = [OFFLINE, 'index.html', 'welcome/', 'stories/', 'manifest.webmanifest'];
